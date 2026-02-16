@@ -27,7 +27,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const [collapsed, setCollapsed] = useState(false)
 
     return (
-        <div className="flex min-h-[calc(100vh-4rem)]">
+        <div className="flex min-h-screen pt-16">
             {/* Sidebar */}
             <aside
                 className={cn(
