@@ -1,2 +1,3 @@
-export * from "./patient-schema";
-export * from "./queue-schema";
+// Re-export all schemas from the schema folder
+// This maintains backward compatibility with existing imports
+export * from "./schema"

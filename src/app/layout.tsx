@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ModeToggle } from "@/components/mode-toggle";
+import { Navbar } from "@/components/navbar";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,25 +36,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <nav className="border-b">
-            <div className="container mx-auto flex h-16 items-center px-4">
-              <Link href="/" className="mr-8 flex items-center space-x-2 font-bold text-xl">
-                🏥 MediQueue
-              </Link>
-              <div className="flex flex-1 items-center justify-end space-x-4">
-                <div className="hidden md:flex items-center space-x-4">
-                  <Button variant="ghost" asChild>
-                    <Link href="/dashboard">Dashboard</Link>
-                  </Button>
-                </div>
-                <ModeToggle />
-                <Button asChild>
-                  <Link href="/login">Login</Link>
-                </Button>
-              </div>
-            </div>
-          </nav>
+          <Navbar />
           {children}
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

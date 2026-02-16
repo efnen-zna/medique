@@ -1,97 +1,93 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Users, Clock, Activity, CheckCircle } from "lucide-react"
+"use client"
+
+import { useDashboard, Role } from "@/hooks/use-dashboard"
+import { SummaryCards } from "@/components/dashboard/summary-cards"
+import { LiveQueue } from "@/components/dashboard/live-queue"
+import { ActionPanel } from "@/components/dashboard/action-panel"
+import { RecentActivity } from "@/components/dashboard/recent-activity"
+import { Notifications } from "@/components/dashboard/notifications"
+import { PatientTrendChart } from "@/components/dashboard/patient-trend-chart"
+import { Button } from "@/components/ui/button"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { ChevronDown, RefreshCcw } from "lucide-react"
+import { motion } from "framer-motion"
+import { useEffect, useState } from "react"
+import { toast } from "sonner" // Ensure sonner is installed
 
 export default function DashboardPage() {
+    const { role, setRole, isLoading, stats, liveQueue, recentActivity, notifications } = useDashboard()
+    const [mounted, setMounted] = useState(false)
+
+    useEffect(() => {
+        setMounted(true)
+    }, [])
+
+    if (!mounted) return null
+
+    const handleRoleChange = (newRole: Role) => {
+        setRole(newRole)
+        toast.success(`Switched to ${newRole.charAt(0).toUpperCase() + newRole.slice(1)} view`)
+    }
+
     return (
-        <div className="space-y-8">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-                <p className="text-muted-foreground">
-                    Welcome back! Here&apos;s an overview of today&apos;s activity.
-                </p>
+        <div className="flex-1 space-y-4 p-8 pt-6">
+            <div className="flex items-center justify-between space-y-2">
+                <div className="space-y-1">
+                    <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+                    <p className="text-muted-foreground">
+                        Welcome back, Dr. Afnan
+                    </p>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="ml-auto">
+                                View as: {role.charAt(0).toUpperCase() + role.slice(1)} <ChevronDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleRoleChange("admin")}>
+                                Admin
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleRoleChange("doctor")}>
+                                Doctor
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleRoleChange("receptionist")}>
+                                Receptionist
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button onClick={() => toast.info("Refreshing data...")} size="icon" variant="outline">
+                        <RefreshCcw className="h-4 w-4" />
+                    </Button>
+                </div>
             </div>
 
-            {/* Stats Cards */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatsCard
-                    title="Total Patients Today"
-                    value="48"
-                    description="+12% from yesterday"
-                    icon={<Users className="h-4 w-4 text-muted-foreground" />}
-                />
-                <StatsCard
-                    title="Currently Waiting"
-                    value="12"
-                    description="Avg wait: 15 min"
-                    icon={<Clock className="h-4 w-4 text-muted-foreground" />}
-                />
-                <StatsCard
-                    title="Being Consulted"
-                    value="4"
-                    description="Across 4 doctors"
-                    icon={<Activity className="h-4 w-4 text-muted-foreground" />}
-                />
-                <StatsCard
-                    title="Completed"
-                    value="32"
-                    description="Today so far"
-                    icon={<CheckCircle className="h-4 w-4 text-muted-foreground" />}
-                />
-            </div>
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="space-y-4"
+            >
+                <SummaryCards stats={stats} />
 
-            {/* Recent Queue Activity */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Recent Queue Activity</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-4">
-                        {[
-                            { token: "T-048", patient: "Ahmed Khan", status: "waiting", time: "2 min ago" },
-                            { token: "T-047", patient: "Sara Ali", status: "consulting", time: "8 min ago" },
-                            { token: "T-046", patient: "Rizwan Shah", status: "completed", time: "15 min ago" },
-                            { token: "T-045", patient: "Fatima Noor", status: "completed", time: "22 min ago" },
-                            { token: "T-044", patient: "Bilal Ahmed", status: "completed", time: "30 min ago" },
-                        ].map((item) => (
-                            <div key={item.token} className="flex items-center justify-between rounded-lg border p-4">
-                                <div className="flex items-center gap-4">
-                                    <span className="font-mono text-sm font-bold">{item.token}</span>
-                                    <span className="font-medium">{item.patient}</span>
-                                </div>
-                                <div className="flex items-center gap-4">
-                                    <span className="text-sm text-muted-foreground">{item.time}</span>
-                                    <Badge
-                                        variant={
-                                            item.status === "waiting" ? "default" :
-                                                item.status === "consulting" ? "secondary" : "outline"
-                                        }
-                                    >
-                                        {item.status}
-                                    </Badge>
-                                </div>
-                            </div>
-                        ))}
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+                    <div className="col-span-4 lg:col-span-4 space-y-4">
+                        <PatientTrendChart />
+                        <LiveQueue queue={liveQueue} />
+                        <RecentActivity activities={recentActivity} />
                     </div>
-                </CardContent>
-            </Card>
+                    <div className="col-span-3 lg:col-span-3 space-y-4">
+                        <ActionPanel />
+                        <Notifications notifications={notifications} />
+                    </div>
+                </div>
+            </motion.div>
         </div>
-    )
-}
-
-function StatsCard({ title, value, description, icon }: {
-    title: string; value: string; description: string; icon: React.ReactNode
-}) {
-    return (
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{title}</CardTitle>
-                {icon}
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold">{value}</div>
-                <p className="text-xs text-muted-foreground">{description}</p>
-            </CardContent>
-        </Card>
     )
 }
