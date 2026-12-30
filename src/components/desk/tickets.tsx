@@ -13,14 +13,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import {
-  inRoom,
-  methods,
-  money,
-  statuses,
-  useDesk,
-  type Entry,
-} from "./session";
+import { methods, money, statuses, useDesk, type Entry } from "./session";
 import { StatusLabel } from "./overview";
 
 export type TicketAction = "details" | "reinsert" | "miss";
@@ -40,7 +33,7 @@ export function Tickets({
   doctor,
   onFilterDoctor,
 }: ListProps) {
-  const { doctors, records, update } = useDesk();
+  const { doctors, records } = useDesk();
   const overview = view === "";
   const ledger = view === "patients";
   const consult = view === "doctor";
@@ -237,7 +230,7 @@ export function Tickets({
             <tbody>
               {range.map((entry) => {
                 const d = doctors[entry.doc];
-                const line = inRoom(records, entry.doc);
+
                 return (
                   <tr key={entry.token}>
                     <td className="ticket-number">
@@ -266,28 +259,6 @@ export function Tickets({
                       <StatusLabel status={entry.status} />
                     </td>
                     <td className="actions">
-                      {consult && entry.status === "Consulting" && (
-                        <button
-                          className="text-link"
-                          onClick={() =>
-                            update(entry.token, { status: "Completed" })
-                          }
-                        >
-                          Complete
-                        </button>
-                      )}
-                      {consult &&
-                        !line.current &&
-                        line.waiting[0] === entry && (
-                          <button
-                            className="text-link"
-                            onClick={() =>
-                              update(entry.token, { status: "Consulting" })
-                            }
-                          >
-                            Call next
-                          </button>
-                        )}
                       {!consult && entry.status === "Missed" && (
                         <button
                           className="text-link"

@@ -2,15 +2,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Plus, Monitor, X, CheckCircle2 } from "lucide-react";
-import { useDesk, inRoom } from "./desk/session";
+import { Admin, Consultation, PatientTicket, Display } from "./desk/workspaces";
+import { useDesk } from "./desk/session";
 import { Forms, type Panel } from "./desk/forms";
 import { Tickets, type Filters, type TicketHandler } from "./desk/tickets";
-import {
-  Collections,
-  PhysicianRows,
-  Scoreboard,
-  StatusLabel,
-} from "./desk/overview";
+import { Collections, PhysicianRows, Scoreboard } from "./desk/overview";
 
 const pages: Record<string, string> = {
   "": "Overview",
@@ -29,13 +25,14 @@ export default function Desk({
   view?: string;
   filters?: Filters;
 }) {
-  const { records, doctors, tracked } = useDesk();
+  const { doctors } = useDesk();
   const [panel, show] = useState<Panel>();
   const [message, notify] = useState("");
   const [selectedPrefix, setPrefix] = useState(filters.doc ?? "");
   const [doctor, select] = useState(0);
   const handle: TicketHandler = (type, entry) => show({ type, entry });
-  const ticket = records.find((r) => r.token === tracked)!;
+  if (view === "patient") return <PatientTicket />;
+  if (view === "display") return <Display />;
   const isStaff = view === "staff";
   const isDoctor = view === "doctor";
   const desk = ["", "patients", "staff", "queue"].includes(view);
@@ -74,7 +71,10 @@ export default function Desk({
           <select
             aria-label="Consulting doctor"
             value={doctor}
-            onChange={(e) => select(+e.target.value)}
+            onChange={(e) => {
+              select(+e.target.value);
+              notify("");
+            }}
           >
             {doctors.map((d, i) => (
               <option value={i} key={d.prefix}>
@@ -107,6 +107,7 @@ export default function Desk({
         </>
       )}
       {isStaff && <PhysicianRows directory />}
+      {isDoctor && <Consultation doctor={doctor} handle={handle} />}
       {((desk && !isStaff) || isDoctor) && (
         <Tickets
           filters={filters}
@@ -117,36 +118,7 @@ export default function Desk({
           doctor={isDoctor ? doctor : undefined}
         />
       )}
-      {view === "admin" && (
-        <section className="panel panel-heading">
-          <h2>Lakeside Hospital · Alappuzha</h2>
-          {doctors.length} doctors · {records.length} OP tickets
-        </section>
-      )}
-      {view === "display" && (
-        <div className="panel">
-          {doctors.map((d, i) => (
-            <div className="panel-heading" key={d.prefix}>
-              <h2>
-                Dr. {d.name} · Room {d.room}
-              </h2>
-              <b className="token">
-                {inRoom(records, i).current?.token ?? "Available"}
-              </b>
-            </div>
-          ))}
-        </div>
-      )}
-      {view === "patient" && (
-        <div className="panel panel-heading">
-          <h2>
-            {ticket.token} · Dr. {doctors[ticket.doc].name} · Room{" "}
-            {doctors[ticket.doc].room}
-          </h2>
-          <StatusLabel status={ticket.status} />
-          Now serving {inRoom(records, ticket.doc).current?.token ?? "—"}
-        </div>
-      )}
+      {view === "admin" && <Admin />}
       {panel && (
         <Forms
           panel={panel}

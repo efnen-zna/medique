@@ -26,6 +26,7 @@ import { useTheme } from "next-themes";
 import { DemoProvider } from "@/components/desk/session";
 import "./shell.css";
 import "./desk.css";
+import "./workspaces.css";
 
 const routes = [
   ["", "Overview", LayoutDashboard],
