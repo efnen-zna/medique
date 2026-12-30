@@ -1,4 +1,5 @@
 "use client";
+import { DemoProvider } from "@/components/desk";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -101,7 +102,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </button>
           <b className="avatar">AF</b>
         </header>
-        <main>{children}</main>
+        <main>
+          <DemoProvider>{children}</DemoProvider>
+        </main>
       </div>
     </div>
   );
