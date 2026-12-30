@@ -1,0 +1,276 @@
+.frame {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.rail {
+  background: #162231;
+  color: #c2ccd6;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  overflow: auto;
+  padding: 0 13px;
+  scrollbar-width: thin;
+}
+.brand-line,
+.wordmark,
+.rail nav a,
+.account,
+.location,
+.today,
+.topbar,
+.plain-icon {
+  display: flex;
+  align-items: center;
+}
+.brand-line {
+  min-height: 76px;
+  justify-content: space-between;
+  padding: 0 11px;
+}
+.wordmark {
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 710;
+  letter-spacing: -0.95px;
+  color: white;
+}
+.wordmark svg {
+  color: #49dbc0;
+  width: 28px;
+  height: 28px;
+}
+.rail nav {
+  flex: 1;
+}
+.group-title {
+  margin: 26px 13px 10px;
+  color: #93a5b7;
+  font-weight: 640;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+}
+.rail nav > div:first-child .group-title {
+  margin-top: 18px;
+}
+.rail nav a {
+  font-size: 14px;
+  gap: 12px;
+  font-weight: 510;
+  min-height: 40px;
+  margin: 3px 0;
+  padding: 8px 13px;
+  border-radius: 6px;
+}
+.rail nav svg {
+  height: 17px;
+  width: 17px;
+  stroke-width: 1.75;
+}
+.rail nav a:hover,
+.rail .plain-icon:hover {
+  background: #223345;
+  color: white;
+}
+.rail nav a[aria-current] {
+  background: #204246;
+  color: #80f5d9;
+  font-weight: 620;
+}
+.rail :focus-visible {
+  outline-color: #65edd2;
+}
+.rail-bottom {
+  margin-top: 42px;
+}
+.session-note,
+.account {
+  padding: 16px 10px;
+  color: #eef3f8;
+  font-size: 13px;
+  font-weight: 580;
+}
+.session-note span,
+.account span {
+  display: block;
+  font-weight: 450;
+  font-size: 11.5px;
+  color: #a7b8c9;
+}
+.session-note {
+  font-size: 12px;
+}
+.session-note:before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #edba73;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.session-note span {
+  margin-top: 4px;
+  letter-spacing: -0.1px;
+}
+.account {
+  gap: 11px;
+  border-top: 1px solid #304052;
+}
+.account b {
+  background: #34495d;
+  color: #f5faff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  height: 33px;
+  width: 33px;
+  font-size: 12px;
+  flex: none;
+}
+.workarea {
+  min-width: 0;
+}
+.topbar {
+  background: var(--paper);
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  gap: 17px;
+  font-size: 13px;
+  padding: 0 clamp(16px, 2.4vw, 44px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar i {
+  height: 18px;
+  border-left: 1px solid var(--border);
+}
+.location,
+.today {
+  gap: 9px;
+  font-weight: 610;
+}
+.location svg,
+.plain-icon,
+.today,
+.location span {
+  color: var(--muted);
+}
+.location span,
+.today {
+  font-weight: 480;
+}
+.location svg:nth-child(2) {
+  width: 14px;
+  height: 14px;
+}
+.today {
+  margin-left: auto;
+}
+.today svg {
+  width: 15px;
+  height: 15px;
+}
+.plain-icon {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
+  border-radius: 5px;
+}
+.plain-icon:hover {
+  color: var(--ink);
+  background: var(--wash);
+}
+.topbar button:first-child {
+  margin-left: -7px;
+}
+.topbar button:last-child {
+  margin-right: -7px;
+}
+.sun,
+.dark .moon,
+.mobile-only {
+  display: none;
+}
+.dark .sun {
+  display: block;
+}
+.nav-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #0c162966;
+}
+.nav-dialog .rail {
+  width: min(268px, 92vw);
+}
+.nav-dialog .plain-icon {
+  color: white;
+}
+.desk {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1610px;
+  padding: 26px clamp(16px, 2.4vw, 44px) 52px;
+}
+@media (min-width: 1001px) {
+  .frame[data-compact="true"] {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+  .frame[data-compact="true"]
+    :is(
+      .wordmark span,
+      .rail nav span,
+      .group-title,
+      .session-note,
+      .account div
+    ) {
+    display: none;
+  }
+  .frame[data-compact="true"] :is(.brand-line, .account, .rail nav a) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 1000px) {
+  .frame {
+    display: block;
+  }
+  .frame > .rail,
+  .desktop-only {
+    display: none;
+  }
+  .mobile-only {
+    display: flex;
+  }
+}
+@media (max-width: 740px) {
+  .location span,
+  .location svg,
+  .today,
+  .topbar i {
+    display: none;
+  }
+  .location {
+    margin-right: auto;
+  }
+  .topbar {
+    height: 52px;
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .desk {
+    padding: 18px 14px 36px;
+  }
+}

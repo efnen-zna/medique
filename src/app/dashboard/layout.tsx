@@ -1,108 +1,176 @@
 "use client";
-import { DemoProvider } from "@/components/desk";
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import {
-  Activity,
-  LayoutGrid,
-  ListOrdered,
-  Users,
-  Stethoscope,
-  Monitor,
   Building2,
-  Menu,
-  SunMoon,
+  CalendarDays,
+  ChevronRight,
   Hospital,
-  HeartPulse,
+  LayoutDashboard,
+  ListOrdered,
+  Menu,
+  Monitor,
+  Moon,
+  PanelLeft,
+  SquareActivity,
+  Stethoscope,
+  Sun,
+  Ticket,
+  UsersRound,
   X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import { DemoProvider } from "@/components/desk";
+import "./shell.css";
 
-const links = [
-  ["", "Overview", LayoutGrid],
+const routes = [
+  ["", "Overview", LayoutDashboard],
   ["queue", "Live queue", ListOrdered],
-  ["patients", "Patients", Users],
+  ["patients", "Patients", UsersRound],
   ["staff", "Doctors", Stethoscope],
-  ["doctor", "Consultation", HeartPulse],
-  ["patient", "My token", Activity],
+  ["doctor", "Consultation", SquareActivity],
   ["display", "Waiting room", Monitor],
+  ["patient", "Patient view", Ticket],
   ["admin", "Super admin", Building2],
 ] as const;
+
+const hospitalDate = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+function Today() {
+  const [date, setDate] = useState("");
+  useEffect(() => {
+    const refresh = () => setDate(hospitalDate.format(new Date()));
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span className="today">
+      <CalendarDays />
+      {date}
+    </span>
+  );
+}
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const [open, set] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
-  const admin = path.endsWith("/admin");
-  const nav = (
+  const admin = path === "/dashboard/admin";
+  const navigation = (
     <>
-      <strong className="brand">
-        <Activity />
-        Medique
-      </strong>
-      <nav>
-        {links.map(([id, name, Icon], i) => {
-          const href = id ? "/dashboard/" + id : "/dashboard";
+      <div className="brand-line">
+        <Link
+          href="/dashboard"
+          className="wordmark"
+          aria-label="Medique home"
+          onClick={() => setOpen(false)}
+        >
+          <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden>
+            <path d="M11 3a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6H11zM11 23h10v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2zM1 13a2 2 0 0 1 2-2h17L10 21H3a2 2 0 0 1-2-2zM31 19a2 2 0 0 1-2 2H13l10-10h6a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Medique</span>
+        </Link>
+        <button
+          className="plain-icon mobile-only"
+          onClick={() => setOpen(false)}
+          aria-label="Close menu"
+        >
+          <X />
+        </button>
+      </div>
+      <nav aria-label="Workspace">
+        {routes.map(([key, label, Icon]) => {
+          const url = key ? "/dashboard/" + key : "/dashboard";
           return (
-            <div key={id}>
-              {i === 0 && <small>Hospital admin</small>}
-              {i === 4 && <small>Demo views</small>}
+            <div key={key}>
+              {key === "" && <div className="group-title">Front desk</div>}
+              {key === "doctor" && (
+                <div className="group-title">Demo views</div>
+              )}
               <Link
-                href={href}
-                aria-current={path === href ? "page" : undefined}
-                onClick={() => set(false)}
+                href={url}
+                title={label}
+                aria-label={label}
+                aria-current={path === url ? "page" : undefined}
+                onClick={() => setOpen(false)}
               >
                 <Icon />
-                {name}
+                <span>{label}</span>
               </Link>
             </div>
           );
         })}
       </nav>
-      <footer>
-        Demo workspace
-        <br />
-        Fictional records only
-      </footer>
+      <div className="rail-bottom">
+        <div className="session-note">
+          Demo session <span>Fictional data · Resets on refresh</span>
+        </div>
+        <div className="account" title="Afnan A · Hospital admin">
+          <b>AA</b>
+          <div>
+            Afnan A<span>Hospital admin</span>
+          </div>
+        </div>
+      </div>
     </>
   );
   return (
-    <div className="shell">
-      <aside>{nav}</aside>
-      <Dialog open={open} onClose={set} className="overlay">
-        <DialogPanel className="drawer">
+    <div className="frame" data-compact={compact}>
+      <aside className="rail">{navigation}</aside>
+      <Dialog open={open} onClose={setOpen} className="nav-dialog">
+        <DialogPanel className="rail">
           <DialogTitle className="sr-only">Navigation</DialogTitle>
-          <button aria-label="Close menu" onClick={() => set(false)}>
-            <X />
-          </button>
-          {nav}
+          {navigation}
         </DialogPanel>
       </Dialog>
-      <div className="workspace">
-        <header>
+      <div className="workarea">
+        <header className="topbar">
           <button
-            className="mobile"
+            className="plain-icon desktop-only"
+            onClick={() => setCompact(!compact)}
+            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            className="plain-icon mobile-only"
+            onClick={() => setOpen(true)}
             aria-label="Open menu"
-            onClick={() => set(true)}
           >
             <Menu />
           </button>
-          <Hospital />
-          {admin ? "Medique Platform" : "Lakeside Hospital"}
-          <span className="tag">Demo</span>
+          <i />
+          <div className="location">
+            <Hospital />
+            {admin ? "Medique" : "Lakeside Hospital"}
+            <ChevronRight />
+            <span>{admin ? "Platform" : "Outpatient department"}</span>
+          </div>
+          <Today />
+          <i />
           <button
-            style={{ marginLeft: "auto" }}
+            className="plain-icon"
+            type="button"
             aria-label="Change theme"
             onClick={() =>
               setTheme(resolvedTheme === "dark" ? "light" : "dark")
             }
           >
-            <SunMoon />
+            <Moon className="moon" />
+            <Sun className="sun" />
           </button>
-          <b className="avatar">AF</b>
         </header>
-        <main>
+        <main className="desk">
           <DemoProvider>{children}</DemoProvider>
         </main>
       </div>
