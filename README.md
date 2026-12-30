@@ -1,36 +1,15 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Medique
 
-## Getting Started
+Outpatient queue management UI. The dashboard currently uses fictional data. Authentication is a placeholder. Do not use real patient information.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies with `pnpm install --frozen-lockfile`.
+2. Copy `.env.example` to `.env.local` and set `DATABASE_URL` to a private PostgreSQL development database URL. Runtime environment variables take precedence. Keep provider TLS options. Do not use a NEXT_PUBLIC_ prefix.
+3. Run `pnpm db:migrate` against an empty development database or a database with the matching Drizzle migration history. Inspect existing tables before migrating any other database.
+4. Run `pnpm db:check` to verify all expected tables are visible.
+5. Run `pnpm dev` and open http://localhost:3000/dashboard.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The legacy queue table is preserved. New queue entries belong in op_tickets. Historical patients without a confirmed hospital must be assigned to their verified hospital before issuing a ticket. Fees are integer paise.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Environment files are private to each machine. Configure a separate DATABASE_URL for hosted previews.
