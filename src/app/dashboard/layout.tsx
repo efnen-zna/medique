@@ -23,8 +23,9 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { DemoProvider } from "@/components/desk";
+import { DemoProvider } from "@/components/desk/session";
 import "./shell.css";
+import "./desk.css";
 
 const routes = [
   ["", "Overview", LayoutDashboard],
