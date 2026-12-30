@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Hospital Management System",
-  description: "Efficient Queue Management for Modern Healthcare",
+  title: "Medique | Hospital Queue Management",
+  description: "Manage outpatient registration and live hospital queues with Medique.",
 };
 
 export default function RootLayout({
