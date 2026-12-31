@@ -1,12 +1,14 @@
-import React from "react"
-
-const LoginPage = () => {
-    return (
-        <div className="flex flex-col gap-4">
-            <h1 className="text-3xl font-bold tracking-tight">Login</h1>
-            <p className="text-muted-foreground">Sign in to your account</p>
-        </div>
-    )
+import { SignIn } from "@/components/staff-auth";
+export default function Login() {
+  return (
+    <div className="rounded-xl border border-(--border) bg-(--paper) p-6 shadow-xs sm:p-8">
+      <h1>Staff sign in</h1>
+      <p className="mt-2">Use the account issued by your administrator.</p>
+      <SignIn />
+      <p className="mt-6 border-t border-(--line) pt-5">
+        Waiting for a consultation? Ask reception for your token.
+        Patients don’t need an account.
+      </p>
+    </div>
+  );
 }
-
-export default LoginPage
