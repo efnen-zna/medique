@@ -1,5 +1,8 @@
+import { currentSession } from "@/lib/staff-session";
+import { redirect } from "next/navigation";
 import { SignIn } from "@/components/staff-auth";
-export default function Login() {
+export default async function Login() {
+  if (await currentSession()) redirect("/dashboard");
   return (
     <div className="rounded-xl border border-(--border) bg-(--paper) p-6 shadow-xs sm:p-8">
       <h1>Staff sign in</h1>

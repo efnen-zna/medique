@@ -43,6 +43,24 @@ function configureAuth() {
       disableSignUp: true,
       minPasswordLength: 12,
     },
+    session: {
+      expiresIn: 8 * 3600,
+      disableSessionRefresh: true,
+      cookieCache: { enabled: false },
+    },
+    // Better Auth uses a separate lifetime for browser-only cookies. Bound both paths.
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => ({
+            data: {
+              ...session,
+              expiresAt: new Date(Date.now() + 8 * 3600_000),
+            },
+          }),
+        },
+      },
+    },
     advanced: {
       useSecureCookies: url.protocol === "https:",
       cookiePrefix: "medique",
