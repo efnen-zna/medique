@@ -10,7 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:check": "node scripts/check-db.mjs"
+    "db:check": "node scripts/check-db.mjs",
+    "db:ping": "node scripts/check-db.mjs --ping"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",

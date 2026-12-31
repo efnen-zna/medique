@@ -2,46 +2,59 @@ import { config } from "dotenv";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { sql } from "drizzle-orm";
+import { databaseUrls } from "../src/db/connection.mjs";
 
 config({ path: [".env.local", ".env"], quiet: true });
-if (!process.env.DATABASE_URL)
-  throw new Error("Set DATABASE_URL in .env.local");
-const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 8000,
-});
-try {
-  await client.connect();
-  const db = drizzle(client);
-  const tables = [
-    "hospitals",
-    "hospital_members",
-    "departments",
-    "op_sessions",
-    "op_tickets",
-    "patients",
-    "doctors",
-    "users",
-    "queue",
-    "queue_events",
-    "sms_notifications",
-  ];
-  const result = await db.execute(
-    sql`select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE'`,
-  );
-  const missing = tables.filter(
-    (name) => !result.rows.some((row) => row.table_name === name),
-  );
-  if (missing.length) {
-    console.error("Missing tables", missing);
+const { runtime, migration, neon } = databaseUrls(process.env);
+const provider = neon ? "Neon" : "PostgreSQL";
+const ping = process.argv.includes("--ping");
+const expected = [
+  "hospitals",
+  "hospital_members",
+  "departments",
+  "op_sessions",
+  "op_tickets",
+  "patients",
+  "doctors",
+  "users",
+  "queue",
+  "queue_events",
+  "sms_notifications",
+];
+async function check(url, label, verifyTables) {
+  const client = new pg.Client({
+    connectionString: url,
+    connectionTimeoutMillis: 12000,
+    query_timeout: 10000,
+  });
+  try {
+    await client.connect();
+    const db = drizzle(client);
+    await db.execute(sql`select 1`);
+    console.log(
+      provider + " " + label + " connection verified through Drizzle.",
+    );
+    if (verifyTables) {
+      const result = await db.execute(
+        sql`select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE'`,
+      );
+      const missing = expected.filter(
+        (name) => !result.rows.some((row) => row.table_name === name),
+      );
+      if (missing.length) {
+        console.error("Missing tables", missing);
+        process.exitCode = 1;
+      } else console.log("All " + expected.length + " Medique tables found.");
+    }
+  } catch (error) {
+    console.error(
+      label + " connection or query failed",
+      error.code || "Check configuration and network access.",
+    );
     process.exitCode = 1;
-  } else console.log("Drizzle connected. All 11 Medique tables found.");
-} catch (error) {
-  console.error(
-    "Database check failed",
-    error.code || "Check DATABASE_URL and network access",
-  );
-  process.exitCode = 1;
-} finally {
-  await client.end();
+  } finally {
+    await client.end();
+  }
 }
+await check(runtime, "app", !ping);
+if (ping && migration !== runtime) await check(migration, "migration", false);

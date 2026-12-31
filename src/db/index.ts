@@ -2,10 +2,8 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString)
-  throw new Error("Missing DATABASE_URL. Configure .env.local.");
-
+import { databaseUrls } from "./connection.mjs";
+const { runtime: connectionString } = databaseUrls(process.env);
 const runtime = globalThis as typeof globalThis & { mediquePool?: Pool };
 const pool =
   runtime.mediquePool ??
