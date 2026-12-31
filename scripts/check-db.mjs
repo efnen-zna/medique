@@ -9,6 +9,10 @@ const { runtime, migration, neon } = databaseUrls(process.env);
 const provider = neon ? "Neon" : "PostgreSQL";
 const ping = process.argv.includes("--ping");
 const expected = [
+  "auth_users",
+  "auth_sessions",
+  "auth_accounts",
+  "auth_verifications",
   "hospitals",
   "platform_admins",
   "doctor_assignments",
