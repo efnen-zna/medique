@@ -1,35 +1,26 @@
-export type Role = "admin" | "doctor" | "patient"
-
-export const ROLES = {
-    ADMIN: "admin" as Role,
-    DOCTOR: "doctor" as Role,
-    PATIENT: "patient" as Role,
-} as const
-
-export type RolePermissions = {
-    canManageUsers: boolean
-    canManageDoctors: boolean
-    canManageQueue: boolean
-    canViewOwnQueue: boolean
+export const roles = {
+  super_admin: { label: "Super admin", views: ["admin"] },
+  hospital_admin: {
+    label: "Hospital admin",
+    views: ["overview", "queue", "staff", "patients", "display"],
+  },
+  doctor: { label: "Doctor", views: ["doctor"] },
+} as const;
+export type Role = keyof typeof roles;
+export type Workspace = { user: number; name: string } & (
+  | { role: "super_admin"; hospital: null }
+  | { role: "doctor" | "hospital_admin"; hospital: number }
+);
+export function canView(workspace: Workspace, view: string) {
+  return roles[workspace.role].views.some((value) => value === view);
 }
-
-export const ROLE_PERMISSIONS: Record<Role, RolePermissions> = {
-    admin: {
-        canManageUsers: true,
-        canManageDoctors: true,
-        canManageQueue: true,
-        canViewOwnQueue: true,
-    },
-    doctor: {
-        canManageUsers: false,
-        canManageDoctors: false,
-        canManageQueue: true,
-        canViewOwnQueue: true,
-    },
-    patient: {
-        canManageUsers: false,
-        canManageDoctors: false,
-        canManageQueue: false,
-        canViewOwnQueue: true,
-    },
+export function workspaceKey(workspace: Workspace) {
+  return workspace.hospital?.toString() ?? "platform";
+}
+export function selectWorkspace(
+  workspaces: Workspace[],
+  key: string | string[] | undefined,
+) {
+  if (key === undefined) return workspaces[0];
+  return workspaces.find((item) => workspaceKey(item) === key);
 }

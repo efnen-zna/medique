@@ -12,7 +12,8 @@
     "db:studio": "drizzle-kit studio",
     "db:check": "node scripts/check-db.mjs",
     "db:ping": "node scripts/check-db.mjs --ping",
-    "auth:setup": "node scripts/setup-auth.mjs"
+    "auth:setup": "node scripts/setup-auth.mjs",
+    "staff:create": "tsx scripts/create-staff.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",
