@@ -118,7 +118,7 @@ export function Tickets({
                 : "Queue register"}
         </h2>
         {overview && (
-          <Link className="text-link" href="/dashboard/queue">
+          <Link className="text-link" href="/demo/queue">
             View full queue <ArrowRight />
           </Link>
         )}

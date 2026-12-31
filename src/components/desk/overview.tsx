@@ -52,7 +52,7 @@ export function Scoreboard() {
         <Link
           key={name}
           href={
-            status ? "/dashboard/queue?status=" + status : "/dashboard/patients"
+            status ? "/demo/queue?status=" + status : "/demo/patients"
           }
         >
           <span>
@@ -81,7 +81,7 @@ export function PhysicianRows({ directory = false }: { directory?: boolean }) {
         {directory ? (
           <span>{doctors.length} doctors</span>
         ) : (
-          <Link className="text-link" href="/dashboard/staff">
+          <Link className="text-link" href="/demo/staff">
             All doctors <ArrowRight />
           </Link>
         )}
@@ -100,7 +100,7 @@ export function PhysicianRows({ directory = false }: { directory?: boolean }) {
           <Link
             className="provider"
             key={doctor.prefix}
-            href={"/dashboard/queue?doc=" + doctor.prefix}
+            href={"/demo/queue?doc=" + doctor.prefix}
           >
             <Identity doctor={doctor} />
             <span className="room">{doctor.room}</span>
@@ -143,7 +143,7 @@ export function Collections() {
     <section className="panel collections">
       <div className="panel-heading">
         <h2>OP collections</h2>
-        <Link className="text-link" href="/dashboard/patients">
+        <Link className="text-link" href="/demo/patients">
           Payments <ArrowRight />
         </Link>
       </div>
@@ -158,14 +158,14 @@ export function Collections() {
           )}
         </div>
         {amounts.map(({ method, value }) => (
-          <Link key={method} href={"/dashboard/patients?payment=" + method}>
+          <Link key={method} href={"/demo/patients?payment=" + method}>
             <i className={method} />
             {method}
             <b>{money(value)}</b>
           </Link>
         ))}
       </div>
-      <Link href="/dashboard/patients?payment=Unpaid" className="pending">
+      <Link href="/demo/patients?payment=Unpaid" className="pending">
         <span>
           Unpaid · {unpaid.length} {unpaid.length === 1 ? "ticket" : "tickets"}
         </span>

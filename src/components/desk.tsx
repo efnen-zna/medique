@@ -41,7 +41,7 @@ export default function Desk({
       <div className="page-title">
         <h1>{pages[view]}</h1>
         {!view && (
-          <Link className="control display-link" href="/dashboard/display">
+          <Link className="control display-link" href="/demo/display">
             <Monitor />
             Waiting room
           </Link>

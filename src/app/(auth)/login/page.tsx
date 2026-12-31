@@ -8,9 +8,12 @@ export default async function Login() {
       <h1>Staff sign in</h1>
       <p className="mt-2">Use the account issued by your administrator.</p>
       <SignIn />
+      <a href="/demo" className="text-link mt-5 w-full">
+        Explore the sample dashboard
+      </a>
       <p className="mt-6 border-t border-(--line) pt-5">
-        Waiting for a consultation? Ask reception for your token.
-        Patients don’t need an account.
+        Waiting for a consultation? Ask reception for your token. Patients don’t
+        need an account.
       </p>
     </div>
   );

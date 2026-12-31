@@ -67,12 +67,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
-  const admin = path === "/dashboard/admin";
+  const admin = path === "/demo/admin";
   const navigation = (
     <>
       <div className="brand-line">
         <Link
-          href="/dashboard"
+          href="/demo"
           className="wordmark"
           aria-label="Medique home"
           onClick={() => setOpen(false)}
@@ -92,7 +92,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
       <nav aria-label="Workspace">
         {routes.map(([key, label, Icon]) => {
-          const url = key ? "/dashboard/" + key : "/dashboard";
+          const url = key ? "/demo/" + key : "/demo";
           return (
             <div key={key}>
               {key === "" && <div className="group-title">Front desk</div>}
@@ -117,10 +117,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="session-note">
           Demo session <span>Fictional data · Resets on refresh</span>
         </div>
-        <div className="account" title="Afnan A · Hospital admin">
-          <b>AA</b>
+        <div className="account" title="Sample workspace">
+          <b>MQ</b>
           <div>
-            Afnan A<span>Hospital admin</span>
+            <Link href="/login">Staff sign in</Link>
+            <span>Sample workspace</span>
           </div>
         </div>
       </div>
