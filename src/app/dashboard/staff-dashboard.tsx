@@ -1,3 +1,4 @@
+import { staffTable } from "@/db/queries/staff";
 import { notFound, redirect } from "next/navigation";
 import { Hospital, ShieldCheck } from "lucide-react";
 import { SignOut } from "@/components/staff-auth";
@@ -46,6 +47,7 @@ export async function StaffDashboard({
   const href = (slug: string) => "/dashboard/" + slug + "?hospital=" + key;
   if (!view) redirect(href(role.views[0]));
   if (!canView(active, view)) notFound();
+  const table = await staffTable(active, view);
   return (
     <>
       <header className="border-b border-(--border) bg-(--paper)">
@@ -103,7 +105,40 @@ export async function StaffDashboard({
         </nav>
         <section className="rounded-xl border border-(--border) bg-(--paper) shadow-xs">
           <h2 className="border-b border-(--line) px-5 py-4">{labels[view]}</h2>
-          <p className="p-5">Signed in to {active.name}.</p>
+          {table.rows.length ? (
+            <div className="overflow-x-auto">
+              <table className="w-full whitespace-nowrap text-left">
+                <thead className="bg-(--tint) text-xs text-(--muted)">
+                  <tr>
+                    {table.columns.map((col) => (
+                      <th key={col} className="px-5 py-3">
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.rows.map((row, index) => (
+                    <tr key={index} className="border-t border-(--line)">
+                      {row.map((cell, i) => (
+                        <td
+                          key={i}
+                          className="px-5 py-4 first:font-semibold last:capitalize"
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="p-5">{table.empty}</p>
+          )}
+          {table.note && (
+            <p className="border-t border-(--line) px-5 py-3">{table.note}</p>
+          )}
         </section>
       </main>
     </>
