@@ -6,6 +6,7 @@ import {
   timestamp,
   integer,
   unique,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const patients = pgTable(
@@ -22,5 +23,8 @@ export const patients = pgTable(
     address: varchar("address", { length: 500 }),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [unique().on(t.hospital, t.id)],
+  (t) => [
+    unique().on(t.hospital, t.id),
+    index("patients_phone_by_hospital").on(t.hospital, t.phone),
+  ],
 );

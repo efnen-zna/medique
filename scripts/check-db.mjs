@@ -10,6 +10,8 @@ const provider = neon ? "Neon" : "PostgreSQL";
 const ping = process.argv.includes("--ping");
 const expected = [
   "hospitals",
+  "platform_admins",
+  "doctor_assignments",
   "hospital_members",
   "departments",
   "op_sessions",
