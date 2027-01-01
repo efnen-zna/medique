@@ -36,7 +36,7 @@ export function SignIn() {
     setBusy(false);
   }
   return (
-    <form onSubmit={login} className="mt-6 grid gap-5">
+    <form method="post" onSubmit={login} className="mt-6 grid gap-5">
       <label className="grid gap-2 font-semibold">
         Work email
         <input

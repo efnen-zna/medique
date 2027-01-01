@@ -59,6 +59,7 @@ test(
  INSERT INTO sms_notifications(ticket_id,kind,language) VALUES(1,'confirmation','ml');
  INSERT INTO queue_events(ticket_id,action) VALUES(1,'registered')`);
       await apply("0002_scope_outpatient_workflows");
+      await apply("0003_staff_auth");
       assert.deepEqual(
         (
           await run(
