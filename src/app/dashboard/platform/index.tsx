@@ -1,3 +1,4 @@
+import { HospitalForm } from "./forms";
 import {
   Building2,
   CircleCheck,
@@ -66,7 +67,9 @@ export async function Platform({
             <h1>Hospital network</h1>
             <p>Manage hospital registrations and staff access.</p>
           </div>
+          <HospitalForm />
         </div>
+
         <dl className="p-stats">
           {metrics.map(([label, value, Icon, tone]) => (
             <div key={label}>
