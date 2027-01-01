@@ -49,7 +49,7 @@ export async function StaffDashboard({
   if (!view) redirect(href(role.views[0]));
   if (!canView(active, view)) notFound();
   if (active.role === "super_admin")
-    return <Platform name={user.name} choices={choices} />;
+    return <Platform query={query} name={user.name} choices={choices} />;
   const table = await staffTable(active, view);
   return (
     <>

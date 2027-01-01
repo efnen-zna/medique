@@ -1,3 +1,4 @@
+import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalForm } from "./forms";
 import {
   Building2,
@@ -14,11 +15,36 @@ import "./platform.css";
 export async function Platform({
   name,
   choices,
+  query,
 }: {
   name: string;
   choices: Workspace[];
+  query: Record<string, string | string[] | undefined>;
 }) {
-  const [stats, rows] = await Promise.all([platformSummary(), hospitalRows()]);
+  const search =
+    typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
+  const statuses = ["all", "active", "suspended", "unassigned"];
+  const status =
+    typeof query.status === "string" && statuses.includes(query.status)
+      ? query.status
+      : "all";
+  const requested =
+    typeof query.page === "string" && /^[1-9]\d{0,8}$/.test(query.page)
+      ? Number(query.page)
+      : 1;
+  const [stats, { rows, page, pages, total }] = await Promise.all([
+    platformSummary(),
+    hospitalRows(search, status, requested),
+  ]);
+  const href = (n: number) =>
+    "?" +
+    new URLSearchParams({
+      hospital: "platform",
+      status,
+      q: search,
+      page: String(n),
+    });
+  const filtered = !!search || status !== "all";
   const metrics = [
     ["Hospitals", stats.total, Building2, "blue"],
     ["Active", stats.active, CircleCheck, "green"],
@@ -85,13 +111,59 @@ export async function Platform({
         </dl>
         <section className="p-directory" aria-label="Hospital directory">
           <div className="p-line p-tools">
-            <h2>Hospital directory</h2>
+            <h2>
+              Hospital directory <span className="p-count">{total}</span>
+            </h2>
+            <form
+              className="p-filters"
+              key={search + ":" + status}
+              role="search"
+              method="get"
+            >
+              <input type="hidden" name="hospital" value="platform" />
+              <label>
+                <Search />
+                <input
+                  type="search"
+                  name="q"
+                  maxLength={100}
+                  placeholder="Search hospitals or locations"
+                  aria-label="Search hospitals"
+                  defaultValue={search}
+                />
+              </label>
+              <select
+                name="status"
+                aria-label="Filter hospitals"
+                defaultValue={status}
+              >
+                <option value="all">All hospitals</option>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+                <option value="unassigned">Need an admin</option>
+              </select>
+              <button className="control">Apply</button>
+              {filtered && (
+                <a className="text-link" href="?hospital=platform">
+                  Clear
+                </a>
+              )}
+            </form>
           </div>
           {!rows.length ? (
             <div className="p-empty">
               <Hospital />
-              <h2>No hospitals registered yet</h2>
-              <p>New registrations will appear here.</p>
+              {filtered ? (
+                <>
+                  <h2>No matches</h2>
+                  <p>Try a different name or clear the filters.</p>
+                </>
+              ) : (
+                <>
+                  <h2>No hospitals registered yet</h2>
+                  <p>Add your first hospital to set up reception access.</p>
+                </>
+              )}
             </div>
           ) : (
             <div className="p-scroll">
@@ -148,6 +220,27 @@ export async function Platform({
                 </tbody>
               </table>
             </div>
+          )}
+          {pages > 1 && (
+            <nav className="p-line p-pages" aria-label="Directory pages">
+              <p>
+                Page {page} of {pages}
+              </p>
+              <div className="flex gap-2">
+                {page > 1 && (
+                  <a className="control" href={href(page - 1)}>
+                    <ChevronLeft />
+                    Previous
+                  </a>
+                )}
+                {page < pages && (
+                  <a className="control" href={href(page + 1)}>
+                    Next
+                    <ChevronRight />
+                  </a>
+                )}
+              </div>
+            </nav>
           )}
         </section>
       </main>

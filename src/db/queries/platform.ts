@@ -1,4 +1,4 @@
-import { count, desc, eq, sql } from "drizzle-orm";
+import { and, isNull, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { hospitals, members } from "@/db/schema";
 
@@ -18,16 +18,40 @@ export async function platformSummary() {
   return summary;
 }
 
-export async function hospitalRows() {
+export async function hospitalRows(
+  search: string,
+  status: string,
+  requestedPage: number,
+) {
   const staff = db
     .select({ hospital: members.hospital, admins: count().as("admins") })
     .from(members)
     .where(eq(members.role, "hospital_admin"))
     .groupBy(members.hospital)
     .as("staff");
-  return db
+  const where = and(
+    search
+      ? sql`strpos(lower(concat_ws(' ',${hospitals.name},${hospitals.city},${hospitals.state},${hospitals.registration},${hospitals.email},${hospitals.phone})),lower(${search}))>0`
+      : undefined,
+    status === "all" ? undefined : eq(hospitals.active, status !== "suspended"),
+    status === "unassigned" ? isNull(staff.hospital) : undefined,
+  );
+  const join = eq(hospitals.id, staff.hospital);
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(hospitals)
+    .leftJoin(staff, join)
+    .where(where);
+  const size = 10;
+  const pages = Math.max(1, Math.ceil(total / size));
+  const page = Math.min(requestedPage, pages);
+  const rows = await db
     .select({ hospital: hospitals, admins: staff.admins })
     .from(hospitals)
-    .leftJoin(staff, eq(hospitals.id, staff.hospital))
-    .orderBy(desc(hospitals.id));
+    .leftJoin(staff, join)
+    .where(where)
+    .orderBy(desc(hospitals.id))
+    .limit(size)
+    .offset((page - 1) * size);
+  return { rows, page, pages, total };
 }
