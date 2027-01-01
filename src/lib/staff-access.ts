@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { hospitals, users, members, platformAdmins } from "@/db/schema";
 import type { Workspace } from "@/types/role.types";
@@ -26,7 +26,7 @@ export async function getWorkspaces(authId: string): Promise<Workspace[]> {
     })
     .from(members)
     .innerJoin(hospitals, eq(hospitals.id, members.hospital))
-    .where(eq(members.user, staff.id))
+    .where(and(eq(members.user, staff.id), eq(hospitals.active, true)))
     .orderBy(hospitals.name, members.hospital);
   for (const row of rows) {
     if (row.role === "doctor" || row.role === "hospital_admin")

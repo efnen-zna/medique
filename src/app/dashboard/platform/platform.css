@@ -479,3 +479,27 @@
 .p-fields p {
   overflow-wrap: anywhere;
 }
+.p-access {
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.p-access label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.p-access input {
+  min-height: 16px;
+  height: 16px;
+  width: 16px;
+  flex: none;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.p-access .p-error {
+  padding: 0;
+}

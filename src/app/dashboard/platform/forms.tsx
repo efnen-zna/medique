@@ -141,6 +141,18 @@ function HospitalEditor({
     email: string;
     password: string;
   } | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  async function changeAccess() {
+    if (!record || !confirmed) return;
+    if (
+      await submit("/status", "PATCH", {
+        id: record.id,
+        version: record.version,
+        active: !record.active,
+      })
+    )
+      done();
+  }
   async function grant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = await submit("/admins", "POST", {
@@ -179,13 +191,14 @@ function HospitalEditor({
     >
       {record && !credentials && (
         <nav className="p-tabs" aria-label="Manage hospital">
-          {["Details", "Admins"].map((label) => (
+          {["Details", "Admins", "Access"].map((label) => (
             <button
               key={label}
               disabled={busy}
               aria-pressed={tab === label}
               onClick={() => {
                 clear();
+                setConfirmed(false);
                 setTab(label);
               }}
             >
@@ -216,6 +229,42 @@ function HospitalEditor({
           </label>
           <button className="control primary p-wide" onClick={done}>
             I’ve saved the password
+          </button>
+        </div>
+      ) : record && tab === "Access" ? (
+        <div className="p-access">
+          <h2>{record.active ? "Suspend hospital" : "Reactivate hospital"}</h2>
+          <p>
+            {record.active
+              ? "Receptionists and doctors will lose access to this hospital on their next request. Staff at other hospitals keep their access. Hospital records and memberships are preserved."
+              : "Existing staff will regain access to this hospital. Sign-in credentials and queue records stay the same."}
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            />
+            <span>
+              I confirm I want to {record.active ? "suspend" : "reactivate"}{" "}
+              <strong>{record.name}</strong>.
+            </span>
+          </label>
+          {error && (
+            <p role="alert" className="p-error">
+              {error}
+            </p>
+          )}
+          <button
+            className={"control primary" + (record.active ? " danger" : "")}
+            disabled={busy || !confirmed}
+            onClick={changeAccess}
+          >
+            {busy
+              ? "Saving…"
+              : record.active
+                ? "Suspend hospital"
+                : "Reactivate hospital"}
           </button>
         </div>
       ) : record && tab === "Admins" ? (
