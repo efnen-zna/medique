@@ -1,8 +1,9 @@
+import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/db";
 import { hospitals } from "@/db/schema";
-import { platformRequest, reply } from "../access";
+import { platformRequest, reply, revision, conflict } from "../access";
 
 const field = (max: number) =>
   z
@@ -10,7 +11,7 @@ const field = (max: number) =>
     .trim()
     .min(1, "Required")
     .max(max)
-    .regex(/^[^\u0000-\u001f\u007f]+$/u, "Use a single line of text.");
+    .regex(/^[^\p{Cc}]+$/u, "Use a single line of text.");
 const hospital = z.strictObject({
   name: field(160),
   registration: field(80)
@@ -39,4 +40,19 @@ export function POST(request: Request) {
       .returning({ id: hospitals.id });
     return reply(created, 201);
   });
+}
+
+export function PATCH(request: Request) {
+  return platformRequest(
+    request,
+    hospital.extend(revision),
+    async ({ id, version, ...data }) => {
+      const [saved] = await db
+        .update(hospitals)
+        .set({ ...data, version: version + 1 })
+        .where(and(eq(hospitals.id, id), eq(hospitals.version, version)))
+        .returning({ id: hospitals.id, version: hospitals.version });
+      return saved ? reply(saved) : conflict();
+    },
+  );
 }

@@ -175,6 +175,9 @@ export async function Platform({
                     <th>Contact</th>
                     <th>Admins</th>
                     <th>Status</th>
+                    <th>
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -214,6 +217,9 @@ export async function Platform({
                         >
                           {h.active ? "Active" : "Suspended"}
                         </span>
+                      </td>
+                      <td className="p-row-action">
+                        <HospitalForm record={h} />
                       </td>
                     </tr>
                   ))}

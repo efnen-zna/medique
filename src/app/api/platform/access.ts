@@ -67,3 +67,11 @@ export async function platformRequest<T>(
     return failure("Could not save changes. Please try again.", 500);
   }
 }
+
+export const recordId = z.number().int().positive().max(2147483647);
+export const revision = { id: recordId, version: recordId };
+export const conflict = () =>
+  failure(
+    "This hospital changed. Close this panel and refresh the directory before retrying.",
+    409,
+  );

@@ -1,6 +1,7 @@
 "use client";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import { Plus, X } from "lucide-react";
+import type { hospitals } from "@/db/schema";
+import { Plus, X, ChevronRight } from "lucide-react";
 import { useState, type ReactNode, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -76,21 +77,35 @@ const fields = [
   ["state", "State or region", 100],
 ] as const;
 
-export function HospitalForm() {
+type Hospital = typeof hospitals.$inferSelect;
+
+export function HospitalForm({ record }: { record?: Hospital }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   return (
     <>
-      <button className="control primary" onClick={() => setOpen(true)}>
-        <Plus />
-        Add hospital
-      </button>
+      {record ? (
+        <button
+          className="text-link p-manage"
+          aria-label={"Manage " + record.name}
+          onClick={() => setOpen(true)}
+        >
+          Manage
+          <ChevronRight />
+        </button>
+      ) : (
+        <button className="control primary" onClick={() => setOpen(true)}>
+          <Plus />
+          Add hospital
+        </button>
+      )}
       {open && (
         <HospitalEditor
+          record={record}
           close={() => setOpen(false)}
           done={() => {
             setOpen(false);
-            router.push("/dashboard/admin?hospital=platform");
+            if (!record) router.push("/dashboard/admin?hospital=platform");
             router.refresh();
           }}
         />
@@ -99,22 +114,38 @@ export function HospitalForm() {
   );
 }
 function HospitalEditor({
+  record,
   close,
   done,
 }: {
   close: () => void;
   done: () => void;
+  record?: Hospital;
 }) {
   const { busy, error, submit } = useSave();
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = Object.fromEntries(new FormData(event.currentTarget));
-    if (await submit("", "POST", body)) done();
+    const result = record
+      ? await submit("", "PATCH", {
+          ...body,
+          id: record.id,
+          version: record.version,
+        })
+      : await submit("", "POST", body);
+    if (result) done();
   }
   return (
     <Sheet
-      title="Add hospital"
-      subtitle="Register a hospital before assigning a receptionist."
+      title={record ? record.name : "Add hospital"}
+      subtitle={
+        record
+          ? "Hospital #" +
+            record.id +
+            " · " +
+            (record.active ? "Active" : "Suspended")
+          : "Register a hospital before assigning a receptionist."
+      }
       close={() => {
         if (!busy) close();
       }}
@@ -133,6 +164,7 @@ function HospitalEditor({
               {label}
               <input
                 name={key}
+                defaultValue={record?.[key] ?? ""}
                 required
                 maxLength={max}
                 type={
@@ -157,7 +189,7 @@ function HospitalEditor({
             Cancel
           </button>
           <button type="submit" className="control primary" disabled={busy}>
-            {busy ? "Saving…" : "Register hospital"}
+            {busy ? "Saving…" : record ? "Save changes" : "Register hospital"}
           </button>
         </footer>
       </form>
