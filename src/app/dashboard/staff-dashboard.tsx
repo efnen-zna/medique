@@ -1,3 +1,4 @@
+import { DepartmentPanel } from "./hospital";
 import { Platform } from "./platform";
 import { staffTable } from "@/db/queries/staff";
 import { notFound, redirect } from "next/navigation";
@@ -19,6 +20,7 @@ const labels: Record<string, string> = {
   queue: "Live queue",
   patients: "Patients",
   staff: "Doctors",
+  departments: "Departments",
   doctor: "My consultations",
   admin: "Hospitals",
   display: "Waiting room",
@@ -50,7 +52,7 @@ export async function StaffDashboard({
   if (!canView(active, view)) notFound();
   if (active.role === "super_admin")
     return <Platform query={query} name={user.name} choices={choices} />;
-  const table = await staffTable(active, view);
+  const table = view === "departments" ? null : await staffTable(active, view);
   return (
     <>
       <header className="border-b border-(--border) bg-(--paper)">
@@ -106,43 +108,49 @@ export async function StaffDashboard({
             </a>
           ))}
         </nav>
-        <section className="rounded-xl border border-(--border) bg-(--paper) shadow-xs">
-          <h2 className="border-b border-(--line) px-5 py-4">{labels[view]}</h2>
-          {table.rows.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full whitespace-nowrap text-left">
-                <thead className="bg-(--tint) text-xs text-(--muted)">
-                  <tr>
-                    {table.columns.map((col) => (
-                      <th key={col} className="px-5 py-3">
-                        {col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {table.rows.map((row, index) => (
-                    <tr key={index} className="border-t border-(--line)">
-                      {row.map((cell, i) => (
-                        <td
-                          key={i}
-                          className="px-5 py-4 first:font-semibold last:capitalize"
-                        >
-                          {cell}
-                        </td>
+        {!table ? (
+          <DepartmentPanel hospital={active.hospital} />
+        ) : (
+          <section className="rounded-xl border border-(--border) bg-(--paper) shadow-xs">
+            <h2 className="border-b border-(--line) px-5 py-4">
+              {labels[view]}
+            </h2>
+            {table.rows.length ? (
+              <div className="overflow-x-auto">
+                <table className="w-full whitespace-nowrap text-left">
+                  <thead className="bg-(--tint) text-xs text-(--muted)">
+                    <tr>
+                      {table.columns.map((col) => (
+                        <th key={col} className="px-5 py-3">
+                          {col}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="p-5">{table.empty}</p>
-          )}
-          {table.note && (
-            <p className="border-t border-(--line) px-5 py-3">{table.note}</p>
-          )}
-        </section>
+                  </thead>
+                  <tbody>
+                    {table.rows.map((row, index) => (
+                      <tr key={index} className="border-t border-(--line)">
+                        {row.map((cell, i) => (
+                          <td
+                            key={i}
+                            className="px-5 py-4 first:font-semibold last:capitalize"
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="p-5">{table.empty}</p>
+            )}
+            {table.note && (
+              <p className="border-t border-(--line) px-5 py-3">{table.note}</p>
+            )}
+          </section>
+        )}
       </main>
     </>
   );

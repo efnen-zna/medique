@@ -1,0 +1,62 @@
+.op-panel {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+}
+.op-panel > header,
+.op-row,
+.op-buttons,
+.op-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.op-panel > header,
+.op-row {
+  padding: 18px 22px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.op-panel > header p,
+.op-row p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.op-row,
+.op-empty {
+  border-top: 1px solid var(--line);
+}
+.op-row:hover {
+  background: var(--tint);
+}
+.op-title {
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.op-buttons {
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.op-buttons button {
+  min-height: 34px;
+}
+.op-empty {
+  padding: 48px 20px;
+  text-align: center;
+}
+.p-fields select {
+  width: 100%;
+  min-height: 41px;
+}
+@media (max-width: 620px) {
+  .op-panel > header,
+  .op-row {
+    padding: 16px;
+    gap: 12px;
+  }
+  .op-buttons {
+    width: 100%;
+  }
+}

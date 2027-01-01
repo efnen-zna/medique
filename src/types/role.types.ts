@@ -2,7 +2,7 @@ export const roles = {
   super_admin: { label: "Super admin", views: ["admin"] },
   hospital_admin: {
     label: "Hospital admin",
-    views: ["overview", "queue", "staff", "patients", "display"],
+    views: ["overview", "queue", "staff", "departments", "patients", "display"],
   },
   doctor: { label: "Doctor", views: ["doctor"] },
 } as const;
