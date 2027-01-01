@@ -21,6 +21,12 @@ export async function Schedule({
     doctor ? [] : assignmentList(hospital),
   ]);
   const roster = all.filter((r) => r.active);
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
   const editable = !doctor && day >= today;
   return (
     <section className="op-panel">
@@ -87,7 +93,57 @@ export async function Schedule({
             </p>
           </div>
           <div className="op-buttons">
-            <span>{active ? s.status : "Unavailable"}</span>
+            <SessionBadge
+              active={active}
+              status={s.status}
+              start={s.start}
+              end={s.end}
+              clock={clock}
+              day={day}
+              today={today}
+            />
+            {editable && s.status !== "closed" && (
+              <>
+                {active && (
+                  <Editor
+                    hospital={hospital}
+                    resource="availability"
+                    method="PATCH"
+                    title={name + " · " + unit}
+                    action={s.status === "break" ? "Resume" : "Pause"}
+                    submit={
+                      s.status === "break" ? "Resume session" : "Pause session"
+                    }
+                    values={{
+                      id: s.id,
+                      status: s.status === "break" ? "open" : "break",
+                    }}
+                  >
+                    <p className="p-wide">
+                      {s.status === "break"
+                        ? "Resume the scheduled consultation?"
+                        : "Pause this consultation without changing its queue?"}
+                    </p>
+                  </Editor>
+                )}
+                <Editor
+                  hospital={hospital}
+                  resource="availability"
+                  method="PATCH"
+                  title={name + " · " + unit}
+                  action="Close"
+                  submit="Close session"
+                  danger
+                  values={{ id: s.id, status: "closed" }}
+                >
+                  <p className="p-wide">
+                    Close the {s.start.slice(0, 5)} session in room {s.room}?
+                    This releases the time slot. The token prefix stays reserved
+                    and the session cannot be reopened.
+                  </p>
+                </Editor>
+              </>
+            )}
             {issued && !doctor && <p>Tickets issued · fee locked</p>}
             {editable && !issued && active && s.status !== "closed" && (
               <Editor
@@ -105,5 +161,41 @@ export async function Schedule({
         </article>
       ))}
     </section>
+  );
+}
+
+function SessionBadge({
+  active,
+  status,
+  start,
+  end,
+  clock,
+  day,
+  today,
+}: {
+  active: boolean;
+  status: string;
+  start: string;
+  end: string;
+  clock: string;
+  day: string;
+  today: string;
+}) {
+  let label = "Available";
+  if (status === "closed") label = "Closed";
+  else if (day < today || (day === today && clock >= end.slice(0, 5)))
+    label = "Ended";
+  else if (!active) label = "Disabled";
+  else if (status === "break") label = "Paused";
+  else if (day > today || clock < start.slice(0, 5)) label = "Scheduled";
+  return (
+    <span
+      className={
+        "op-badge " +
+        (label === "Available" ? "on" : label === "Paused" ? "paused" : "")
+      }
+    >
+      {label}
+    </span>
   );
 }

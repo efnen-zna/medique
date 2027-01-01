@@ -142,12 +142,37 @@ export async function DoctorPanel({ hospital }: { hospital: number }) {
             {assigned.map((item) => (
               <div className="op-assignment" key={item.department}>
                 <div>
-                  <strong>{item.unit}</strong>
+                  <strong>{item.unit}</strong>{" "}
+                  <span className={"op-badge " + (item.active ? "on" : "")}>
+                    {item.active ? "Enabled" : "Disabled"}
+                  </span>
                   <p>
                     Room {item.room} · {formatFee(item.fee)} per visit
                   </p>
                 </div>
                 <div className="op-buttons">
+                  <Editor
+                    hospital={hospital}
+                    resource="availability"
+                    method="PATCH"
+                    title={person.name + " · " + item.unit}
+                    action={item.active ? "Disable" : "Enable"}
+                    submit={
+                      item.active ? "Disable assignment" : "Enable assignment"
+                    }
+                    danger={item.active}
+                    values={{
+                      doctor: item.doctor,
+                      department: item.department,
+                      active: !item.active,
+                    }}
+                  >
+                    <p className="p-wide">
+                      {item.active
+                        ? "Disable this assignment for the current hospital and department only? Existing slots stay reserved. Close them first to release their times."
+                        : "Restore scheduling and access to open sessions for this department?"}
+                    </p>
+                  </Editor>
                   <Editor
                     hospital={hospital}
                     resource="assignments"

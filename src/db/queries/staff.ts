@@ -18,7 +18,10 @@ export async function listDoctors(scope: HospitalWorkspace) {
     .select({
       doctor: users.name,
       department: departments.name,
-      room: assignments.defaultRoom,
+      room: sql<string>`coalesce(${sessions.room},${assignments.defaultRoom})`,
+      feePaise: sql<number>`coalesce(${sessions.fee},${assignments.defaultFee})`,
+      available: sql<boolean>`coalesce(${sessions.status}='open',false)`,
+      sessionStatus: sessions.status,
     })
     .from(assignments)
     .innerJoin(users, eq(users.id, assignments.doctor))
@@ -27,6 +30,17 @@ export async function listDoctors(scope: HospitalWorkspace) {
       and(
         eq(departments.id, assignments.department),
         eq(departments.hospital, scope.hospital),
+      ),
+    )
+    .leftJoin(
+      sessions,
+      and(
+        eq(sessions.hospital, scope.hospital),
+        eq(sessions.department, assignments.department),
+        eq(sessions.doctor, assignments.doctor),
+        sql`${sessions.day}=(now() at time zone 'Asia/Kolkata')::date`,
+        sql`${sessions.start}<=(now() at time zone 'Asia/Kolkata')::time and ${sessions.end}>(now() at time zone 'Asia/Kolkata')::time`,
+        sql`${sessions.status}<>'closed'`,
       ),
     )
     .where(
