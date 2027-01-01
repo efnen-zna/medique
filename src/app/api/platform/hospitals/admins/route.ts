@@ -22,7 +22,10 @@ export function POST(request: Request) {
         { role: "hospital_admin", hospital },
       );
       return credentials
-        ? reply(credentials, 201)
+        ? reply(
+            { email: credentials.email, password: credentials.password },
+            201,
+          )
         : failure("Select an active hospital.", 409);
     },
   );

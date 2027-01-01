@@ -31,9 +31,14 @@ export function Editor({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [credentials, setCredentials] = useState<{
+    email: string;
+    password: string;
+  } | null>(null);
   const router = useRouter();
   function close() {
     setError("");
+    setCredentials(null);
     setOpen(false);
   }
   function done() {
@@ -60,6 +65,7 @@ export function Editor({
       });
       const result = await response.json();
       if (!response.ok) setError(result.error || "Unable to save.");
+      else if (result.password) setCredentials(result);
       else done();
     } catch {
       setError("Connection interrupted. Refresh to check before retrying.");
@@ -80,36 +86,62 @@ export function Editor({
         <Sheet
           title={title}
           subtitle="Hospital administration"
-          locked={busy}
+          locked={busy || !!credentials}
           close={() => {
-            if (!busy) close();
+            if (!busy && !credentials) close();
           }}
         >
-          <form method="post" onSubmit={save}>
-            <div className="p-fields">{children}</div>
-            {error && (
-              <p role="alert" className="p-error">
-                {error}
+          {credentials ? (
+            <div className="p-fields">
+              <h2 className="p-wide">Doctor account created</h2>
+              <p className="p-wide">
+                Save the password now and share it privately with the doctor. It
+                is shown once. No email was sent.
               </p>
-            )}
-            <footer className="p-actions">
-              <button
-                type="button"
-                className="control"
-                disabled={busy}
-                onClick={close}
-              >
-                Cancel
+              <label className="p-wide">
+                Sign-in email
+                <input readOnly value={credentials.email} />
+              </label>
+              <label className="p-wide">
+                Generated password
+                <input
+                  readOnly
+                  autoComplete="off"
+                  onFocus={(e) => e.currentTarget.select()}
+                  value={credentials.password}
+                />
+              </label>
+              <button className="control primary p-wide" onClick={done}>
+                I’ve saved the password
               </button>
-              <button
-                type="submit"
-                className={"control primary" + (danger ? " danger" : "")}
-                disabled={busy}
-              >
-                {busy ? "Saving…" : submit}
-              </button>
-            </footer>
-          </form>
+            </div>
+          ) : (
+            <form method="post" onSubmit={save}>
+              <div className="p-fields">{children}</div>
+              {error && (
+                <p role="alert" className="p-error">
+                  {error}
+                </p>
+              )}
+              <footer className="p-actions">
+                <button
+                  type="button"
+                  className="control"
+                  disabled={busy}
+                  onClick={close}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={"control primary" + (danger ? " danger" : "")}
+                  disabled={busy}
+                >
+                  {busy ? "Saving…" : submit}
+                </button>
+              </footer>
+            </form>
+          )}
         </Sheet>
       )}
     </>

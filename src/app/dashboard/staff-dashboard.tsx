@@ -1,3 +1,4 @@
+import { DoctorPanel } from "./hospital/doctors";
 import { DepartmentPanel } from "./hospital";
 import { Platform } from "./platform";
 import { staffTable } from "@/db/queries/staff";
@@ -52,7 +53,9 @@ export async function StaffDashboard({
   if (!canView(active, view)) notFound();
   if (active.role === "super_admin")
     return <Platform query={query} name={user.name} choices={choices} />;
-  const table = view === "departments" ? null : await staffTable(active, view);
+  const table = ["departments", "staff"].includes(view)
+    ? null
+    : await staffTable(active, view);
   return (
     <>
       <header className="border-b border-(--border) bg-(--paper)">
@@ -109,7 +112,11 @@ export async function StaffDashboard({
           ))}
         </nav>
         {!table ? (
-          <DepartmentPanel hospital={active.hospital} />
+          view === "staff" ? (
+            <DoctorPanel hospital={active.hospital} />
+          ) : (
+            <DepartmentPanel hospital={active.hospital} />
+          )
         ) : (
           <section className="rounded-xl border border-(--border) bg-(--paper) shadow-xs">
             <h2 className="border-b border-(--line) px-5 py-4">

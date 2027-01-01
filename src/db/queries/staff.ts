@@ -97,14 +97,6 @@ export async function staffTable(scope: HospitalWorkspace, view: string) {
       note: "Showing up to 100 patients in alphabetical order.",
     };
   }
-  if (view === "staff") {
-    const rows = await listDoctors(scope);
-    return {
-      columns: ["Doctor", "Department", "Room"],
-      rows: rows.map((r) => [r.doctor, r.department, r.room]),
-      empty: "No active doctor assignments.",
-    };
-  }
   const queue = await listQueue(scope);
   if (view === "overview") {
     const statuses = [
