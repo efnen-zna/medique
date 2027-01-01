@@ -1,4 +1,4 @@
-import { and, eq, count } from "drizzle-orm";
+import { and, eq, count, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   departments,
@@ -7,6 +7,7 @@ import {
   members,
   doctors,
   sessions,
+  tickets,
 } from "@/db/schema";
 
 export function departmentList(hospital: number) {
@@ -74,6 +75,7 @@ export function dailySchedule(hospital: number, day: string, doctor?: number) {
   return db
     .select({
       session: sessions,
+      issued: sql<boolean>`exists(select 1 from ${tickets} where ${tickets.hospital}=${sessions.hospital} and ${tickets.session}=${sessions.id})`,
       name: users.name,
       unit: departments.name,
       active: assignments.active,

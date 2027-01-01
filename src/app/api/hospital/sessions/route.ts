@@ -10,10 +10,11 @@ import {
   recordId,
   reply,
 } from "../access";
-import { identity, matchAssignment } from "../assignment";
+import { identity, matchAssignment, rupees } from "../assignment";
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM.");
 const slot = identity.extend({
+  fee: rupees.optional(),
   day: clinicDay,
   start: time,
   end: time,
@@ -25,12 +26,12 @@ const slot = identity.extend({
       "Start with a letter. Use letters, digits or dashes.",
     ),
 });
-const requestSchema = z.union([slot, slot.extend({ id: recordId })]);
+const requestSchema = slot.extend({ id: recordId.optional() });
 async function save(request: Request, editing: boolean) {
   return hospitalWrite(request, requestSchema, async (tx, data) => {
     const { hospital, department, doctor, day, room, start, end, prefix } =
       data;
-    const id = "id" in data ? data.id : undefined;
+    const id = data.id;
     if (editing !== !!id) return failure("Check the session ID.", 400);
     if (day < clinicToday() || start >= end)
       return failure(
@@ -113,7 +114,7 @@ async function save(request: Request, editing: boolean) {
     if (id) {
       await tx
         .update(sessions)
-        .set(details)
+        .set({ ...details, fee: data.fee })
         .where(and(eq(sessions.id, id), eq(sessions.hospital, hospital)));
       return reply({ id });
     }
@@ -125,7 +126,7 @@ async function save(request: Request, editing: boolean) {
         doctor,
         day,
         ...details,
-        fee: assignment.defaultFee,
+        fee: data.fee ?? assignment.defaultFee,
       })
       .returning({ id: sessions.id });
     return reply(created, 201);

@@ -65,7 +65,7 @@ export async function Schedule({
             : "No consultations scheduled for this date."}
         </p>
       )}
-      {rows.map(({ session: s, name, unit, active }) => (
+      {rows.map(({ session: s, name, unit, active, issued }) => (
         <article key={s.id} className="op-row">
           <div className="op-title">
             <span className="p-symbol">
@@ -88,7 +88,8 @@ export async function Schedule({
           </div>
           <div className="op-buttons">
             <span>{active ? s.status : "Unavailable"}</span>
-            {editable && active && s.status !== "closed" && (
+            {issued && !doctor && <p>Tickets issued · fee locked</p>}
+            {editable && !issued && active && s.status !== "closed" && (
               <Editor
                 hospital={hospital}
                 resource="sessions"

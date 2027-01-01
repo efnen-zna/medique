@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Assignment, Slot } from "@/db/queries/roster";
-import { formatFee } from "./fee";
+import { FeeField } from "./fee";
 
 export function SlotFields({
   roster,
@@ -37,9 +37,7 @@ export function SlotFields({
       <input type="hidden" name="doctor" value={doctor} />
       <input type="hidden" name="department" value={department} />
       <input type="hidden" name="day" value={day} />
-      <p className="p-wide">
-        {day} · India time · OP fee {formatFee(amount)}
-      </p>
+      <p className="p-wide">{day} · India time</p>
       <label>
         Start time
         <input
@@ -78,6 +76,11 @@ export function SlotFields({
           defaultValue={session?.prefix}
         />
       </label>
+      <FeeField key={"fee" + index} fee={amount} />
+      <p className="p-wide">
+        Changing this fee applies to this session only. Issuing the first ticket
+        locks the fee.
+      </p>
       <p className="p-wide">
         Use a different prefix for each session on this date. Times cannot
         overlap for a doctor or room.
