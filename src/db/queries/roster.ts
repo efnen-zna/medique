@@ -37,3 +37,28 @@ export function doctorList(hospital: number) {
     .where(and(eq(members.hospital, hospital), eq(members.role, "doctor")))
     .orderBy(users.name, users.id);
 }
+
+export function assignmentList(hospital: number) {
+  return db
+    .select({
+      doctor: assignments.doctor,
+      department: assignments.department,
+      unit: departments.name,
+      name: users.name,
+      active: assignments.active,
+      fee: assignments.defaultFee,
+      room: assignments.defaultRoom,
+    })
+    .from(assignments)
+    .innerJoin(
+      departments,
+      and(
+        eq(departments.hospital, hospital),
+        eq(departments.id, assignments.department),
+      ),
+    )
+    .innerJoin(users, eq(users.id, assignments.doctor))
+    .where(eq(assignments.hospital, hospital))
+    .orderBy(users.name, departments.name);
+}
+export type Assignment = Awaited<ReturnType<typeof assignmentList>>[number];

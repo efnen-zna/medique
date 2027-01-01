@@ -60,3 +60,35 @@
     width: 100%;
   }
 }
+.op-person {
+  padding-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.op-person .op-row {
+  padding-bottom: 12px;
+}
+.op-assignment,
+.op-unassigned {
+  margin: 0 22px 6px 68px;
+}
+.op-assignment {
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.op-assignment p {
+  margin-top: 3px;
+}
+@media (max-width: 620px) {
+  .op-assignment,
+  .op-unassigned {
+    margin-inline: 16px;
+  }
+}

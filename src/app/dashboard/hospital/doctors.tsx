@@ -1,5 +1,10 @@
 import { Stethoscope } from "lucide-react";
-import { doctorList } from "@/db/queries/roster";
+import { FeeField, formatFee } from "./fee";
+import {
+  departmentList,
+  assignmentList,
+  doctorList,
+} from "@/db/queries/roster";
 import { Editor } from "./editor";
 
 function Profile() {
@@ -18,7 +23,17 @@ function Profile() {
 }
 
 export async function DoctorPanel({ hospital }: { hospital: number }) {
-  const people = await doctorList(hospital);
+  const [people, units, roster] = await Promise.all([
+    doctorList(hospital),
+    departmentList(hospital),
+    assignmentList(hospital),
+  ]);
+  const grouped = new Map<number, typeof roster>();
+  for (const row of roster) {
+    const group = grouped.get(row.doctor) ?? [];
+    group.push(row);
+    grouped.set(row.doctor, group);
+  }
   return (
     <section className="op-panel">
       <header>
@@ -53,36 +68,118 @@ export async function DoctorPanel({ hospital }: { hospital: number }) {
           Register your first doctor to start building the roster.
         </p>
       )}
-      {people.map((person) => (
-        <article className="op-row" key={person.id}>
-          <div className="op-title">
-            <span className="p-symbol">
-              <Stethoscope />
-            </span>
-            <div>
-              <strong>{person.name}</strong>
-              <p>{person.email}</p>
-            </div>
+      {people.map((person) => {
+        const assigned = grouped.get(person.id) ?? [];
+        const available = units.filter(
+          (unit) => !assigned.some((item) => item.department === unit.id),
+        );
+        return (
+          <div key={person.id} className="op-person">
+            <article className="op-row">
+              <div className="op-title">
+                <span className="p-symbol">
+                  <Stethoscope />
+                </span>
+                <div>
+                  <strong>{person.name}</strong>
+                  <p>{person.email}</p>
+                </div>
+              </div>
+              {person.license ? (
+                <div>
+                  {person.specialization}
+                  <p>Licence · {person.license}</p>
+                </div>
+              ) : (
+                <Editor
+                  hospital={hospital}
+                  resource="doctors"
+                  action="Complete profile"
+                  title={person.name}
+                  method="PATCH"
+                  values={{ doctor: person.id }}
+                >
+                  <Profile />
+                </Editor>
+              )}
+              {person.license && available.length > 0 && (
+                <Editor
+                  hospital={hospital}
+                  resource="assignments"
+                  title={person.name}
+                  action="Assign department"
+                  submit="Assign"
+                >
+                  <label className="p-wide">
+                    Department
+                    <select required name="department" defaultValue="">
+                      <option disabled value="">
+                        Select department
+                      </option>
+                      {available.map((unit) => (
+                        <option key={unit.id} value={unit.id}>
+                          {unit.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <input type="hidden" name="doctor" value={person.id} />
+                  <label>
+                    Default room
+                    <input required name="room" maxLength={50} />
+                  </label>
+                  <FeeField />
+                </Editor>
+              )}
+            </article>
+            {person.license && !assigned.length && (
+              <p className="op-unassigned">
+                {units.length
+                  ? "No department assigned."
+                  : "Create a department to assign this doctor."}
+              </p>
+            )}
+            {assigned.map((item) => (
+              <div className="op-assignment" key={item.department}>
+                <div>
+                  <strong>{item.unit}</strong>
+                  <p>
+                    Room {item.room} · {formatFee(item.fee)} per visit
+                  </p>
+                </div>
+                <div className="op-buttons">
+                  <Editor
+                    hospital={hospital}
+                    resource="assignments"
+                    title={item.unit}
+                    action="Edit defaults"
+                    method="PATCH"
+                    values={{
+                      doctor: item.doctor,
+                      department: item.department,
+                    }}
+                  >
+                    <label>
+                      Default room
+                      <input
+                        name="room"
+                        required
+                        maxLength={50}
+                        defaultValue={item.room}
+                      />
+                    </label>
+                    <FeeField fee={item.fee} />
+                    <p className="p-wide">
+                      New consultations will use these defaults. Existing
+                      sessions keep their room and fee.
+                    </p>
+                  </Editor>
+                </div>
+              </div>
+            ))}
           </div>
-          {person.license ? (
-            <div>
-              {person.specialization}
-              <p>Licence · {person.license}</p>
-            </div>
-          ) : (
-            <Editor
-              hospital={hospital}
-              resource="doctors"
-              action="Complete profile"
-              title={person.name}
-              method="PATCH"
-              values={{ doctor: person.id }}
-            >
-              <Profile />
-            </Editor>
-          )}
-        </article>
-      ))}
+        );
+      })}
     </section>
   );
 }
