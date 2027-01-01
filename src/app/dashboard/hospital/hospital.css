@@ -92,3 +92,16 @@
     margin-inline: 16px;
   }
 }
+.op-date {
+  display: flex;
+  gap: 8px;
+}
+.op-date input {
+  min-height: 38px;
+}
+.op-panel + .op-panel {
+  margin-top: 20px;
+}
+.op-row > div {
+  overflow-wrap: anywhere;
+}

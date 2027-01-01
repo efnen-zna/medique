@@ -2,9 +2,17 @@ export const roles = {
   super_admin: { label: "Super admin", views: ["admin"] },
   hospital_admin: {
     label: "Hospital admin",
-    views: ["overview", "queue", "staff", "departments", "patients", "display"],
+    views: [
+      "overview",
+      "queue",
+      "staff",
+      "departments",
+      "schedule",
+      "patients",
+      "display",
+    ],
   },
-  doctor: { label: "Doctor", views: ["doctor"] },
+  doctor: { label: "Doctor", views: ["doctor", "schedule"] },
 } as const;
 export type Role = keyof typeof roles;
 export type Workspace = { user: number; name: string } & (

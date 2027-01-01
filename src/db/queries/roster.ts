@@ -1,6 +1,13 @@
 import { and, eq, count } from "drizzle-orm";
 import { db } from "@/db";
-import { departments, assignments, users, members, doctors } from "@/db/schema";
+import {
+  departments,
+  assignments,
+  users,
+  members,
+  doctors,
+  sessions,
+} from "@/db/schema";
 
 export function departmentList(hospital: number) {
   return db
@@ -62,3 +69,39 @@ export function assignmentList(hospital: number) {
     .orderBy(users.name, departments.name);
 }
 export type Assignment = Awaited<ReturnType<typeof assignmentList>>[number];
+
+export function dailySchedule(hospital: number, day: string, doctor?: number) {
+  return db
+    .select({
+      session: sessions,
+      name: users.name,
+      unit: departments.name,
+      active: assignments.active,
+    })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.doctor))
+    .innerJoin(
+      departments,
+      and(
+        eq(departments.hospital, hospital),
+        eq(departments.id, sessions.department),
+      ),
+    )
+    .innerJoin(
+      assignments,
+      and(
+        eq(assignments.hospital, hospital),
+        eq(assignments.department, sessions.department),
+        eq(assignments.doctor, sessions.doctor),
+      ),
+    )
+    .where(
+      and(
+        eq(sessions.hospital, hospital),
+        eq(sessions.day, day),
+        doctor ? eq(sessions.doctor, doctor) : undefined,
+      ),
+    )
+    .orderBy(sessions.start, users.name);
+}
+export type Slot = Awaited<ReturnType<typeof dailySchedule>>[number]["session"];

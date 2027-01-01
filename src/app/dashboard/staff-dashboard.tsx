@@ -1,3 +1,4 @@
+import { Schedule } from "./hospital/schedule";
 import { DoctorPanel } from "./hospital/doctors";
 import { DepartmentPanel } from "./hospital";
 import { Platform } from "./platform";
@@ -22,6 +23,7 @@ const labels: Record<string, string> = {
   patients: "Patients",
   staff: "Doctors",
   departments: "Departments",
+  schedule: "Schedule",
   doctor: "My consultations",
   admin: "Hospitals",
   display: "Waiting room",
@@ -53,7 +55,7 @@ export async function StaffDashboard({
   if (!canView(active, view)) notFound();
   if (active.role === "super_admin")
     return <Platform query={query} name={user.name} choices={choices} />;
-  const table = ["departments", "staff"].includes(view)
+  const table = ["departments", "staff", "schedule"].includes(view)
     ? null
     : await staffTable(active, view);
   return (
@@ -112,7 +114,13 @@ export async function StaffDashboard({
           ))}
         </nav>
         {!table ? (
-          view === "staff" ? (
+          view === "schedule" ? (
+            <Schedule
+              hospital={active.hospital}
+              date={query.day}
+              doctor={active.role === "doctor" ? active.user : undefined}
+            />
+          ) : view === "staff" ? (
             <DoctorPanel hospital={active.hospital} />
           ) : (
             <DepartmentPanel hospital={active.hospital} />
