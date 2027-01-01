@@ -1,6 +1,15 @@
-import { and, isNull, count, desc, eq, sql } from "drizzle-orm";
+import {
+  inArray,
+  isNotNull,
+  and,
+  isNull,
+  count,
+  desc,
+  eq,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db";
-import { hospitals, members } from "@/db/schema";
+import { hospitals, members, users } from "@/db/schema";
 
 export async function platformSummary() {
   const [summary] = await db
@@ -11,7 +20,7 @@ export async function platformSummary() {
       ),
       unstaffed:
         sql<number>`count(*) filter (where ${hospitals.active} and not exists (
-      select 1 from ${members} where ${members.hospital}=${hospitals.id} and ${members.role}='hospital_admin'
+      select 1 from hospital_members m join users u on u.id=m.user_id where m.hospital_id=hospitals.id and m.role='hospital_admin' and u.auth_id is not null
     ))`.mapWith(Number),
     })
     .from(hospitals);
@@ -26,7 +35,8 @@ export async function hospitalRows(
   const staff = db
     .select({ hospital: members.hospital, admins: count().as("admins") })
     .from(members)
-    .where(eq(members.role, "hospital_admin"))
+    .innerJoin(users, eq(users.id, members.user))
+    .where(and(eq(members.role, "hospital_admin"), isNotNull(users.authId)))
     .groupBy(members.hospital)
     .as("staff");
   const where = and(
@@ -54,4 +64,24 @@ export async function hospitalRows(
     .limit(size)
     .offset((page - 1) * size);
   return { rows, page, pages, total };
+}
+
+export async function adminContacts(ids: number[]) {
+  if (!ids.length) return [];
+  return db
+    .select({
+      hospital: members.hospital,
+      name: users.name,
+      email: users.email,
+    })
+    .from(members)
+    .innerJoin(users, eq(users.id, members.user))
+    .where(
+      and(
+        inArray(members.hospital, ids),
+        eq(members.role, "hospital_admin"),
+        isNotNull(users.authId),
+      ),
+    )
+    .orderBy(users.name);
 }

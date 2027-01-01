@@ -1,15 +1,5 @@
 import { config } from "dotenv";
-import { randomBytes, randomUUID } from "node:crypto";
-import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
-import {
-  authAccounts,
-  authUsers,
-  users,
-  members,
-  platformAdmins,
-} from "../src/db/schema";
-
 config({ path: [".env.local", ".env"], quiet: true });
 
 async function main() {
@@ -32,44 +22,23 @@ async function main() {
     );
   }
   const { db } = await import("../src/db");
-  const password = randomBytes(24).toString("base64url");
-  const hash = await hashPassword(password);
-  const id = randomUUID();
-  const profile = { name: valid.data.name, email: valid.data.email };
+  const { provision } = await import("../src/lib/provision");
+  const data = valid.data;
   try {
-    await db.transaction(async (tx) => {
-      await tx.insert(authUsers).values({ id, ...profile });
-      await tx
-        .insert(authAccounts)
-        .values({
-          id: randomUUID(),
-          userId: id,
-          accountId: id,
-          providerId: "credential",
-          password: hash,
-        });
-      // The legacy column is required. Only Better Auth holds the password hash.
-      const [staff] = await tx
-        .insert(users)
-        .values({ ...profile, authId: id, password: "!", role: "staff" })
-        .returning({ id: users.id });
-      if (valid.data.role === "super_admin")
-        await tx.insert(platformAdmins).values({ user: staff.id });
-      else
-        await tx
-          .insert(members)
-          .values({
-            user: staff.id,
-            hospital: valid.data.hospital!,
-            role: valid.data.role,
-          });
-    });
+    const result = await provision(
+      { name: data.name, email: data.email },
+      data.role === "super_admin"
+        ? { role: data.role }
+        : { role: data.role, hospital: data.hospital! },
+    );
+    if (!result) throw Error("Hospital unavailable");
     console.log(
-      "Staff account created. Save the password privately now.\n" + password,
+      "Staff account created. Save the password privately now.\n" +
+        result.password,
     );
   } catch {
     throw new Error(
-      "Account creation failed. Check the database, migrations, unique email and hospital ID.",
+      "Account creation failed. Check the database, migrations, unique email and active hospital ID.",
     );
   } finally {
     await db.$client.end();

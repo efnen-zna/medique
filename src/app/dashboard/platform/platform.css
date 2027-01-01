@@ -449,3 +449,33 @@
     grid-row: 4;
   }
 }
+.p-tabs {
+  display: flex;
+  gap: 25px;
+  padding-inline: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.p-tabs button {
+  color: var(--muted);
+  padding: 14px 0;
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+.p-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.p-person {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.p-panel > .p-fields + form {
+  border-top: 1px solid var(--border);
+}
+.p-fields p {
+  overflow-wrap: anywhere;
+}

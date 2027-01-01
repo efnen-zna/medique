@@ -9,7 +9,11 @@ import {
 } from "lucide-react";
 import { SignOut } from "@/components/staff-auth";
 import { roles, workspaceKey, type Workspace } from "@/types/role.types";
-import { platformSummary, hospitalRows } from "@/db/queries/platform";
+import {
+  adminContacts,
+  platformSummary,
+  hospitalRows,
+} from "@/db/queries/platform";
 import "./platform.css";
 
 export async function Platform({
@@ -36,6 +40,7 @@ export async function Platform({
     platformSummary(),
     hospitalRows(search, status, requested),
   ]);
+  const contacts = await adminContacts(rows.map((r) => r.hospital.id));
   const href = (n: number) =>
     "?" +
     new URLSearchParams({
@@ -219,7 +224,10 @@ export async function Platform({
                         </span>
                       </td>
                       <td className="p-row-action">
-                        <HospitalForm record={h} />
+                        <HospitalForm
+                          record={h}
+                          admins={contacts.filter((a) => a.hospital === h.id)}
+                        />
                       </td>
                     </tr>
                   ))}

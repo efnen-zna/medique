@@ -10,11 +10,13 @@ export function Sheet({
   subtitle,
   close,
   children,
+  locked,
 }: {
   title: string;
   subtitle: string;
   close: () => void;
   children: ReactNode;
+  locked?: boolean;
 }) {
   return (
     <Dialog open onClose={close} className="p-layer">
@@ -31,6 +33,7 @@ export function Sheet({
               type="button"
               onClick={close}
               aria-label="Close"
+              disabled={locked}
             >
               <X />
             </button>
@@ -64,7 +67,7 @@ export function useSave() {
       setBusy(false);
     }
   }
-  return { busy, error, submit };
+  return { busy, error, submit, clear: () => setError("") };
 }
 
 const fields = [
@@ -79,7 +82,14 @@ const fields = [
 
 type Hospital = typeof hospitals.$inferSelect;
 
-export function HospitalForm({ record }: { record?: Hospital }) {
+type Admin = { name: string; email: string };
+export function HospitalForm({
+  record,
+  admins = [],
+}: {
+  record?: Hospital;
+  admins?: Admin[];
+}) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   return (
@@ -101,6 +111,7 @@ export function HospitalForm({ record }: { record?: Hospital }) {
       )}
       {open && (
         <HospitalEditor
+          admins={admins}
           record={record}
           close={() => setOpen(false)}
           done={() => {
@@ -114,15 +125,30 @@ export function HospitalForm({ record }: { record?: Hospital }) {
   );
 }
 function HospitalEditor({
+  admins,
   record,
   close,
   done,
 }: {
   close: () => void;
   done: () => void;
+  admins: Admin[];
   record?: Hospital;
 }) {
-  const { busy, error, submit } = useSave();
+  const { busy, error, submit, clear } = useSave();
+  const [tab, setTab] = useState("Details");
+  const [credentials, setCredentials] = useState<{
+    email: string;
+    password: string;
+  } | null>(null);
+  async function grant(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const result = await submit("/admins", "POST", {
+      ...Object.fromEntries(new FormData(event.currentTarget)),
+      hospital: record?.id,
+    });
+    if (result) setCredentials(result);
+  }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = Object.fromEntries(new FormData(event.currentTarget));
@@ -137,6 +163,7 @@ function HospitalEditor({
   }
   return (
     <Sheet
+      locked={busy || !!credentials}
       title={record ? record.name : "Add hospital"}
       subtitle={
         record
@@ -147,52 +174,142 @@ function HospitalEditor({
           : "Register a hospital before assigning a receptionist."
       }
       close={() => {
-        if (!busy) close();
+        if (!busy && !credentials) close();
       }}
     >
-      <form onSubmit={save} method="post">
-        <div className="p-fields">
-          {fields.map(([key, label, max]) => (
-            <label
-              key={key}
-              className={
-                ["name", "registration", "address"].includes(key)
-                  ? "p-wide"
-                  : ""
-              }
+      {record && !credentials && (
+        <nav className="p-tabs" aria-label="Manage hospital">
+          {["Details", "Admins"].map((label) => (
+            <button
+              key={label}
+              disabled={busy}
+              aria-pressed={tab === label}
+              onClick={() => {
+                clear();
+                setTab(label);
+              }}
             >
               {label}
-              <input
-                name={key}
-                defaultValue={record?.[key] ?? ""}
-                required
-                maxLength={max}
-                type={
-                  key === "email" ? "email" : key === "phone" ? "tel" : "text"
-                }
-              />
-            </label>
+            </button>
           ))}
-        </div>
-        {error && (
-          <p role="alert" className="p-error">
-            {error}
+        </nav>
+      )}
+      {credentials ? (
+        <div className="p-fields">
+          <h2 className="p-wide">Admin account created</h2>
+          <p className="p-wide">
+            Save these credentials now and share them privately with the
+            receptionist. The password is shown once. No email was sent.
           </p>
-        )}
-        <footer className="p-actions">
-          <button
-            type="button"
-            className="control"
-            disabled={busy}
-            onClick={close}
-          >
-            Cancel
+          <label className="p-wide">
+            Sign-in email
+            <input readOnly value={credentials.email} />
+          </label>
+          <label className="p-wide">
+            Generated password
+            <input
+              autoComplete="off"
+              readOnly
+              onFocus={(e) => e.currentTarget.select()}
+              value={credentials.password}
+            />
+          </label>
+          <button className="control primary p-wide" onClick={done}>
+            I’ve saved the password
           </button>
-          <button type="submit" className="control primary" disabled={busy}>
-            {busy ? "Saving…" : record ? "Save changes" : "Register hospital"}
-          </button>
-        </footer>
-      </form>
+        </div>
+      ) : record && tab === "Admins" ? (
+        <>
+          <div className="p-fields">
+            <h2 className="p-wide">Hospital admins ({admins.length})</h2>
+            {admins.map((admin) => (
+              <div className="p-wide p-person" key={admin.email}>
+                <strong>{admin.name}</strong>
+                <p>{admin.email}</p>
+              </div>
+            ))}
+            {!admins.length && (
+              <p className="p-wide">No receptionist accounts assigned.</p>
+            )}
+          </div>
+          {record.active ? (
+            <form method="post" onSubmit={grant}>
+              <div className="p-fields">
+                <h2 className="p-wide">Create hospital admin</h2>
+                <label className="p-wide">
+                  Full name
+                  <input required maxLength={255} name="name" />
+                </label>
+                <label className="p-wide">
+                  Work email
+                  <input required maxLength={254} type="email" name="email" />
+                </label>
+                <p className="p-wide">
+                  This account grants reception access to {record.name} only.
+                </p>
+              </div>
+              {error && (
+                <p role="alert" className="p-error">
+                  {error}
+                </p>
+              )}
+              <footer className="p-actions">
+                <button className="control primary" disabled={busy}>
+                  {busy ? "Creating…" : "Create admin account"}
+                </button>
+              </footer>
+            </form>
+          ) : (
+            <p className="p-fields">
+              Activate this hospital to issue accounts.
+            </p>
+          )}
+        </>
+      ) : (
+        <form key="hospital" onSubmit={save} method="post">
+          <div className="p-fields">
+            {fields.map(([key, label, max]) => (
+              <label
+                key={key}
+                className={
+                  ["name", "registration", "address"].includes(key)
+                    ? "p-wide"
+                    : ""
+                }
+              >
+                {label}
+                <input
+                  name={key}
+                  defaultValue={record?.[key] ?? ""}
+                  required
+                  maxLength={max}
+                  type={
+                    key === "email" ? "email" : key === "phone" ? "tel" : "text"
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          {error && (
+            <p role="alert" className="p-error">
+              {error}
+            </p>
+          )}
+          <footer className="p-actions">
+            <button
+              type="button"
+              className="control"
+              disabled={busy}
+              onClick={close}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="control primary" disabled={busy}>
+              {busy ? "Saving…" : record ? "Save changes" : "Register hospital"}
+            </button>
+          </footer>
+        </form>
+      )}
     </Sheet>
   );
 }
