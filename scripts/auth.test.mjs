@@ -1,3 +1,4 @@
+import { hospitalCases } from "./hospital-cases.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomBytes } from "node:crypto";
@@ -170,6 +171,10 @@ test(
     );
     const display = await (await get("/dashboard/display", reception)).text();
     assert.ok(display.includes("T31") && !display.includes("EastOnlyPatient"));
+    await t.test(
+      "manage departments, doctor accounts, consultation fees and availability",
+      () => hospitalCases({ origin, query, get, reception, doc, owner }),
+    );
     assert.equal((await post("/api/auth/sign-out", {}, doc)).status, 200);
     assert.equal((await get("/api/queue", doc)).status, 401);
     // A second valid membership must work without leaking across the two contexts.

@@ -100,7 +100,7 @@ export async function StaffDashboard({
         )}
         <nav
           aria-label="Workspace"
-          className="mt-6 mb-6 flex gap-6 overflow-x-auto border-b border-(--border)"
+          className="mt-6 mb-6 flex flex-wrap gap-x-5 gap-y-0 border-b border-(--border)"
         >
           {role.views.map((item) => (
             <a

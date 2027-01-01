@@ -13,14 +13,14 @@ Staff sign in at [/login](http://localhost:3000/login). The protected dashboard 
 pnpm staff:create super_admin "Your Name" "owner@example.org"
 ```
 
-For new hospital staff, replace the sample email, name and hospital ID with the actual values. Use an existing active hospital ID from the directory. Receptionist accounts can also be created from the dashboard.
+For new hospital staff, replace the sample email, name and hospital ID with the actual values. Use an existing active hospital ID from the directory. The dashboard can also create receptionist and doctor accounts.
 
 ```powershell
 pnpm staff:create hospital_admin "Front Desk" "desk@example.org" 1
 pnpm staff:create doctor "Doctor Name" "doctor@example.org" 1
 ```
 
-The command creates one new identity and its role in a transaction. A duplicate email or invalid hospital rolls back the operation. Linking existing users and adding doctor profiles, assignments and OP sessions are separate administrative tasks. No accounts are seeded. There is no public signup, email verification or self-service password reset.
+The command creates one new identity and its role in a transaction. A duplicate email or invalid hospital rolls back the operation. For a doctor created here, use **Doctors → Complete profile** before assigning a department. Linking an existing account to another hospital requires a separate membership grant. No accounts are seeded. There is no public signup, email verification or self-service password reset.
 
 ## Hospital onboarding
 
@@ -35,19 +35,31 @@ Apply migration `0004_hospital_onboarding` once per database through `pnpm db:mi
 
 Super admin writes use same-origin JSON requests to `POST /api/platform/hospitals`, `PATCH /api/platform/hospitals`, `POST /api/platform/hospitals/admins` and `PATCH /api/platform/hospitals/status`. Both PATCH operations require the current record version. The account endpoint always creates a hospital admin.
 
+## Hospital admin workflow
+
+Sign in with the hospital admin account and select the intended hospital. These changes use the existing PostgreSQL tables through Drizzle. No additional migration is needed after `0004_hospital_onboarding`.
+
+1. Use **Departments** to create or rename a department. Only departments without assignments can be removed.
+2. Choose **Doctors → Add doctor**. Enter the doctor's name, email, specialization and license number. Save the generated password and share it privately. It is shown once and no email is sent.
+3. Select **Assign department** and set the default room and OP fee in rupees. Defaults apply to new sessions. Each assignment can be enabled or disabled separately.
+4. In **Schedule**, choose a date and press **View**, then **Add session**. Choose a doctor and department, a same-day time range in India time, a room and a token prefix unique to that hospital and date. Adjust the fee if needed. A doctor cannot be scheduled in two places at once. Rooms cannot overlap within a hospital. Back-to-back sessions are allowed.
+5. Use **Pause** and **Resume** for breaks. **Close** permanently ends the session and releases the time slot. Disabling an assignment preserves its reservations. Resolve all waiting, called, consulting and missed tickets before closing a session or disabling its assignment.
+
+Fees are stored as integer paise. Once a session has a ticket, its details and fee are locked. Doctors have read-only access to their own schedules.
+
 ## Access and sessions
 
 | Role | Access |
 | --- | --- |
 | Super admin | Hospital onboarding, admin provisioning and suspension. Clinical access requires separate membership. |
-| Hospital admin | Overview, patient list, staff, queue and waiting room for the selected hospital. |
-| Doctor | Own active assignments and today's queue at the selected hospital. |
+| Hospital admin | Manage departments, doctors and schedules. View patient list, queue, daily totals and waiting room for the selected hospital. |
+| Doctor | Own active assignments, consultation schedule and today's queue at the selected hospital. |
 
 The server checks membership on each request. The optional `hospital` query parameter selects among authorized workspaces. The two read-only endpoints `GET /api/doctor` and `GET /api/queue` require hospital access. They return 401 without a session and 403 for an unauthorized hospital. The waiting room shows tokens and consultation locations without patient names or phone numbers. This is a staff-operated screen. Patients have no accounts.
 
 Staff sessions use browser cookies and expire after eight hours. Sign out before leaving a shared terminal. Better Auth stores credentials separately from the legacy users table. Only the staff identity link and explicit membership or platform grants confer access. The legacy role and password fields are ignored.
 
-For deployment, supply a separate random `BETTER_AUTH_SECRET` with at least 32 bytes of entropy and the exact HTTPS origin in `BETTER_AUTH_URL` without a trailing slash. Review trusted proxy headers and shared rate limiting before running multiple instances. Reception and doctor pages currently support reads. Patient registration, queue changes, patient QR lookup and SMS delivery are separate work.
+For deployment, supply a separate random `BETTER_AUTH_SECRET` with at least 32 bytes of entropy and the exact HTTPS origin in `BETTER_AUTH_URL` without a trailing slash. Review trusted proxy headers and shared rate limiting before running multiple instances. Patient registration, queue changes, patient QR lookup and SMS delivery are separate work.
 
 ## Connect Drizzle to Neon
 

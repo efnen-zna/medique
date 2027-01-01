@@ -77,7 +77,7 @@ export async function listQueue(scope: HospitalWorkspace) {
         eq(assignments.doctor, sessions.doctor),
         eq(assignments.department, sessions.department),
         eq(assignments.hospital, scope.hospital),
-        eq(assignments.active, true),
+        scope.role === "doctor" ? eq(assignments.active, true) : undefined,
       ),
     )
     .innerJoin(users, eq(users.id, sessions.doctor))
