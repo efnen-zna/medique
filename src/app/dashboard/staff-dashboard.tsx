@@ -1,3 +1,4 @@
+import { Platform } from "./platform";
 import { staffTable } from "@/db/queries/staff";
 import { notFound, redirect } from "next/navigation";
 import { Hospital, ShieldCheck } from "lucide-react";
@@ -47,6 +48,8 @@ export async function StaffDashboard({
   const href = (slug: string) => "/dashboard/" + slug + "?hospital=" + key;
   if (!view) redirect(href(role.views[0]));
   if (!canView(active, view)) notFound();
+  if (active.role === "super_admin")
+    return <Platform name={user.name} choices={choices} />;
   const table = await staffTable(active, view);
   return (
     <>

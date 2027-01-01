@@ -78,23 +78,8 @@ export async function listQueue(scope: HospitalWorkspace) {
     .orderBy(sessions.start, sessions.id, asc(tickets.position));
 }
 
-export async function staffTable(scope: Workspace, view: string) {
+export async function staffTable(scope: HospitalWorkspace, view: string) {
   if (!canView(scope, view)) throw new Error("Access denied");
-  if (scope.role === "super_admin") {
-    const rows = await db
-      .select({
-        id: hospitals.id,
-        hospital: hospitals.name,
-        address: hospitals.address,
-      })
-      .from(hospitals)
-      .orderBy(hospitals.name);
-    return {
-      columns: ["ID", "Hospital", "Address"],
-      rows: rows.map((r) => [r.id, r.hospital, r.address ?? "—"]),
-      empty: "No hospitals registered yet.",
-    };
-  }
   if (view === "patients" && scope.role === "hospital_admin") {
     const rows = await db
       .select({

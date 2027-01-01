@@ -29,6 +29,13 @@
       "when": 1798712482523,
       "tag": "0003_staff_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798793100262,
+      "tag": "0004_hospital_onboarding",
+      "breakpoints": true
     }
   ]
 }

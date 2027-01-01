@@ -1,0 +1,248 @@
+.platform {
+  padding-bottom: 60px;
+}
+.p-wrap {
+  max-width: 1200px;
+  margin: auto;
+  padding-inline: 34px;
+}
+.p-line,
+.p-identity,
+.p-stats dt,
+.p-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.p-line {
+  justify-content: space-between;
+}
+.p-bar {
+  background: #162231;
+  color: white;
+}
+.p-bar .p-line {
+  min-height: 72px;
+  gap: 19px;
+}
+.p-logo {
+  font-weight: 720;
+  font-size: 22px;
+  letter-spacing: -0.85px;
+  gap: 9px;
+}
+.p-logo svg {
+  width: 27px;
+  height: 27px;
+  color: #49dbc0;
+}
+.p-product {
+  border-left: 1px solid #425063;
+  padding-left: 19px;
+  color: #c4d0dd;
+  font-size: 13px;
+}
+.p-account {
+  margin-left: auto;
+  text-align: right;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.p-account span {
+  display: block;
+  color: #b4c4d7;
+  font-size: 12px;
+}
+.p-bar .control {
+  background: transparent;
+  color: #eef3fa;
+  border-color: #486074;
+  min-height: 34px;
+}
+.p-bar .control:hover:not(:disabled) {
+  background: #25394d;
+}
+.p-heading {
+  margin: 38px 0 24px;
+}
+.p-heading p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.p-stats {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 26px;
+}
+.p-stats > div,
+.p-directory {
+  background: var(--paper);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.p-stats > div {
+  padding: 18px 20px;
+  position: relative;
+}
+.p-stats dt {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.p-stats dd {
+  font-size: 30px;
+  font-weight: 660;
+  letter-spacing: -1px;
+  margin-top: 6px;
+  line-height: 1.2;
+}
+.p-symbol {
+  height: 34px;
+  width: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  flex: none;
+  background: var(--wash);
+  color: var(--muted);
+}
+.p-stats .p-symbol {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+}
+.platform .blue {
+  background: var(--ice);
+  color: var(--blue);
+}
+.platform .gray {
+  background: var(--wash);
+  color: var(--muted);
+}
+.platform .green {
+  background: var(--soft);
+  color: var(--accent);
+}
+.platform .amber {
+  background: var(--sand);
+  color: var(--amber);
+}
+.p-directory {
+  overflow: hidden;
+}
+.p-tools {
+  padding: 20px;
+  flex-wrap: wrap;
+}
+.p-scroll {
+  overflow: auto;
+}
+.p-directory table {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--body);
+}
+.p-directory :is(td, th) {
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+.p-directory th {
+  background: var(--tint);
+  padding-block: 11px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.p-directory tr:hover td {
+  background: var(--tint);
+}
+.p-directory td p {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.p-directory td strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.p-needed {
+  color: var(--amber);
+  font-size: 12px;
+}
+.p-status {
+  border-radius: 20px;
+  padding: 4px 10px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 610;
+}
+.p-status:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.p-empty {
+  text-align: center;
+  border-top: 1px solid var(--line);
+  padding: 65px 18px 76px;
+}
+.p-empty > svg {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 14px;
+  color: var(--muted);
+}
+.p-empty p {
+  margin-top: 6px;
+}
+@media (max-width: 850px) {
+  .p-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .p-product {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .p-wrap {
+    padding-inline: 16px;
+  }
+  .p-account {
+    display: none;
+  }
+  .p-heading {
+    flex-wrap: wrap;
+    margin: 25px 0 18px;
+  }
+  .p-stats > div {
+    padding: 14px;
+  }
+  .p-stats dd {
+    font-size: 24px;
+  }
+  .p-stats .p-symbol {
+    width: 26px;
+    height: 26px;
+    top: auto;
+    bottom: 15px;
+    right: 12px;
+  }
+  .p-tools {
+    padding: 16px;
+  }
+  .p-stats {
+    margin-bottom: 18px;
+  }
+  .p-bar .p-line {
+    min-height: 62px;
+  }
+}
