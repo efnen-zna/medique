@@ -3,7 +3,6 @@ import { db } from "@/db";
 import {
   assignments,
   departments,
-  hospitals,
   patients,
   sessions,
   tickets,

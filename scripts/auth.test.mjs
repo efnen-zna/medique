@@ -184,7 +184,146 @@ test(
       "delete from hospital_members where hospital_id=2 and user_id=2",
     );
     assert.equal((await get("/api/queue?hospital=2", reception)).status, 403);
+    await t.test(
+      "only a current platform admin can onboard hospitals and issue scoped accounts",
+      async () => {
+        const base = "/api/platform/hospitals";
+        const patch = (path, body, cookie = owner) =>
+          fetch(origin + path, {
+            method: "PATCH",
+            headers: { "content-type": "application/json", origin, cookie },
+            body: JSON.stringify(body),
+          });
+        const hospital = {
+          name: "Harbour Medical",
+          registration: "kl/042",
+          phone: "+91 555 123 4567",
+          email: "desk@harbour.invalid",
+          address: "1 Harbour Road",
+          city: "Kochi",
+          state: "Kerala",
+        };
+        assert.equal((await post(base, hospital)).status, 401);
+        assert.equal((await post(base, hospital, reception)).status, 403);
+        assert.equal(
+          (await post(base, hospital, owner, "https://other.invalid")).status,
+          403,
+        );
+        assert.equal(
+          (await post(base, { ...hospital, phone: "foo" }, owner)).status,
+          400,
+        );
+        assert.equal(
+          (await post(base, { ...hospital, active: false }, owner)).status,
+          400,
+        );
+        const registration = await post(base, hospital, owner);
+        assert.equal(registration.status, 201);
+        const { id } = await registration.json();
+        assert.equal(
+          (await post(base, { ...hospital, registration: " KL/042 " }, owner))
+            .status,
+          409,
+        );
+        const edit = { ...hospital, id, version: 1, name: "Harbour Clinic" };
+        assert.equal((await patch(base, edit, reception)).status, 403);
+        assert.equal((await patch(base, edit)).status, 200);
+        assert.equal((await patch(base, edit)).status, 409);
+        const search = async (q) => {
+          const res = await get(
+            "/dashboard/admin?hospital=platform&" + q,
+            owner,
+          );
+          assert.equal(res.status, 200);
+          return res.text();
+        };
+        assert.ok(
+          (await search("q=kochi&status=unassigned")).includes(
+            "Harbour Clinic",
+          ),
+        );
+        assert.ok(!(await search("q=missing")).includes("Harbour Clinic"));
+        const users = base + "/admins";
+        const account = {
+          hospital: id,
+          name: "Harbour Reception",
+          email: "staff@harbour.invalid",
+        };
+        assert.equal((await post(users, account, reception)).status, 403);
+        assert.equal(
+          (await post(users, { ...account, role: "super_admin" }, owner))
+            .status,
+          400,
+        );
+        const created = await post(users, account, owner);
+        assert.equal(created.status, 201);
+        assert.match(created.headers.get("cache-control"), /no-store/);
+        const credentials = await created.json();
+        const assigned = await login(credentials);
+        assert.equal(
+          (await get("/api/queue?hospital=" + id, assigned)).status,
+          200,
+        );
+        assert.equal(
+          (await get("/api/queue?hospital=1", assigned)).status,
+          403,
+        );
+        assert.equal((await get("/dashboard/admin", assigned)).status, 404);
+        assert.equal((await post(users, account, owner)).status, 409);
+        const directory = await search("q=KL%2F042");
+        assert.ok(
+          directory.includes(account.email) &&
+            !directory.includes(credentials.password),
+        );
+        assert.ok(
+          !(await search("status=unassigned")).includes("Harbour Clinic"),
+        );
+        const status = base + "/status";
+        const suspend = { id, version: 2, active: false };
+        assert.equal((await patch(status, suspend, assigned)).status, 403);
+        assert.equal((await patch(status, suspend)).status, 200);
+        assert.equal((await patch(status, suspend)).status, 409);
+        assert.equal(
+          (await get("/api/queue?hospital=" + id, assigned)).status,
+          403,
+        );
+        assert.equal((await get("/api/doctor", assigned)).status, 403);
+        assert.ok(
+          (await (await get("/dashboard/patients", assigned)).text()).includes(
+            "No workspace assigned",
+          ),
+        );
+        assert.equal((await get("/api/doctor", reception)).status, 200);
+        const blocked = { ...account, email: "blocked@harbour.invalid" };
+        assert.equal((await post(users, blocked, owner)).status, 409);
+        assert.equal(
+          (
+            await query(
+              "select 1 from auth_users where email='blocked@harbour.invalid'",
+            )
+          ).rowCount,
+          0,
+        );
+        assert.ok(
+          (await search("status=suspended")).includes("Harbour Clinic"),
+        );
+        assert.equal(
+          (await patch(status, { id, version: 3, active: true })).status,
+          200,
+        );
+        assert.equal((await get("/api/doctor", assigned)).status, 200);
+        await query(
+          "insert into hospitals(name,slug) select 'Spare '||i,'spare-'||i from generate_series(1,11) as i",
+        );
+        assert.ok(!(await search("page=1")).includes("Harbour Clinic"));
+        assert.ok((await search("page=2")).includes("Harbour Clinic"));
+      },
+    );
     await query("delete from platform_admins where user_id=1");
+    assert.equal(
+      (await post("/api/platform/hospitals", {}, owner)).status,
+      403,
+    );
     assert.equal((await get("/dashboard/admin", owner)).status, 200);
     assert.ok(
       (await (await get("/dashboard/admin", owner)).text()).includes(

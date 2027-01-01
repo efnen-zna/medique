@@ -50,7 +50,35 @@ async function check(url, label, verifyTables) {
       if (missing.length) {
         console.error("Missing tables", missing);
         process.exitCode = 1;
-      } else console.log("All " + expected.length + " Medique tables found.");
+      } else {
+        const fields = await db.execute(
+          sql`select column_name from information_schema.columns where table_schema='public' and table_name='hospitals'`,
+        );
+        const required = [
+          "registration_number",
+          "phone",
+          "email",
+          "city",
+          "state",
+          "active",
+          "version",
+        ];
+        if (
+          !required.every((column) =>
+            fields.rows.some((row) => row.column_name === column),
+          )
+        ) {
+          console.error(
+            "Hospital onboarding columns missing. Verify the database branch and apply migration 0004.",
+          );
+          process.exitCode = 1;
+        } else
+          console.log(
+            "All " +
+              expected.length +
+              " Medique tables and hospital onboarding columns found.",
+          );
+      }
     }
   } catch (error) {
     console.error(

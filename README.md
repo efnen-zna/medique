@@ -13,7 +13,7 @@ Staff sign in at [/login](http://localhost:3000/login). The protected dashboard 
 pnpm staff:create super_admin "Your Name" "owner@example.org"
 ```
 
-For new hospital staff, replace the sample email, name and hospital ID with the actual values. The hospital must already exist. The super admin can see hospital IDs under Hospitals.
+For new hospital staff, replace the sample email, name and hospital ID with the actual values. Use an existing active hospital ID from the directory. Receptionist accounts can also be created from the dashboard.
 
 ```powershell
 pnpm staff:create hospital_admin "Front Desk" "desk@example.org" 1
@@ -22,11 +22,24 @@ pnpm staff:create doctor "Doctor Name" "doctor@example.org" 1
 
 The command creates one new identity and its role in a transaction. A duplicate email or invalid hospital rolls back the operation. Linking existing users and adding doctor profiles, assignments and OP sessions are separate administrative tasks. No accounts are seeded. There is no public signup, email verification or self-service password reset.
 
+## Hospital onboarding
+
+Apply migration `0004_hospital_onboarding` once per database through `pnpm db:migrate`. Existing hospitals remain active. Fill in missing registration and contact data when editing them.
+
+1. Sign in as a super admin and open [Hospital network](http://localhost:3000/dashboard/admin?hospital=platform). The four totals cover the entire network. **Need an admin** counts active hospitals without a hospital admin linked to an authentication account.
+2. Choose **Add hospital**. Enter the name, registration number, contact email, phone, street address, city and state or region. Registration numbers are stored in uppercase and unique across the network. Phone numbers require 7 to 15 digits.
+3. Search by name, location, registration number, email or phone. Choose a status and select **Apply**. The directory lists ten hospitals per page, newest first.
+4. Open **Manage → Details** to edit the record. If someone else saved first, refresh the directory and review their changes before retrying.
+5. Open **Manage → Admins** and enter a new receptionist's name and work email. Save the generated password before dismissing the panel and share it privately. The password is displayed once. It stays valid until changed. No email is sent.
+6. Use **Manage → Access** to confirm suspension or reactivation. Suspension blocks new staff provisioning and denies staff access to that hospital on their next server request. It preserves records and other memberships. Existing browser content can remain visible until navigation or refresh. Reactivation restores existing memberships.
+
+Super admin writes use same-origin JSON requests to `POST /api/platform/hospitals`, `PATCH /api/platform/hospitals`, `POST /api/platform/hospitals/admins` and `PATCH /api/platform/hospitals/status`. Both PATCH operations require the current record version. The account endpoint always creates a hospital admin.
+
 ## Access and sessions
 
 | Role | Access |
 | --- | --- |
-| Super admin | Hospital directory. Clinical access requires separate membership. |
+| Super admin | Hospital onboarding, admin provisioning and suspension. Clinical access requires separate membership. |
 | Hospital admin | Overview, patient list, staff, queue and waiting room for the selected hospital. |
 | Doctor | Own active assignments and today's queue at the selected hospital. |
 
@@ -34,7 +47,7 @@ The server checks membership on each request. The optional `hospital` query para
 
 Staff sessions use browser cookies and expire after eight hours. Sign out before leaving a shared terminal. Better Auth stores credentials separately from the legacy users table. Only the staff identity link and explicit membership or platform grants confer access. The legacy role and password fields are ignored.
 
-For deployment, supply a separate random `BETTER_AUTH_SECRET` with at least 32 bytes of entropy and the exact HTTPS origin in `BETTER_AUTH_URL` without a trailing slash. Review trusted proxy headers and shared rate limiting before running multiple instances. Staff pages currently support reads. Registration, queue changes, patient QR lookup and SMS delivery are separate work.
+For deployment, supply a separate random `BETTER_AUTH_SECRET` with at least 32 bytes of entropy and the exact HTTPS origin in `BETTER_AUTH_URL` without a trailing slash. Review trusted proxy headers and shared rate limiting before running multiple instances. Reception and doctor pages currently support reads. Patient registration, queue changes, patient QR lookup and SMS delivery are separate work.
 
 ## Connect Drizzle to Neon
 
@@ -42,7 +55,7 @@ For deployment, supply a separate random `BETTER_AUTH_SECRET` with at least 32 b
 2. In the repository root, copy `.env.example` to `.env.local` only if the latter does not exist. Set `DATABASE_URL` to the pooled PostgreSQL URL. Keep the provider's TLS parameters. For standard Neon endpoints the direct URL is derived automatically. To supply an explicit migration URL, set `DATABASE_URL_UNPOOLED` for the same branch and database with pooling disabled.
 3. Run `pnpm db:ping`. This checks the connection before any tables exist. It makes no changes.
 4. For a new database or one with matching Drizzle history, run `pnpm db:migrate`. For manually created tables or a different history, compare them to the migration files first. Do not run a reset to resolve a conflict.
-5. Run `pnpm db:check` to check all 17 expected tables. Restart any running Next.js server after changing the environment.
+5. Run `pnpm db:check` to check all 17 expected tables and onboarding columns. Restart any running Next.js server after changing the environment.
 
 Keep credentials in the server environment. Shell variables override the local files. Configure separate credentials for hosted deployments. Never use a public variable prefix for database URLs.
 

@@ -60,6 +60,15 @@ test(
  INSERT INTO queue_events(ticket_id,action) VALUES(1,'registered')`);
       await apply("0002_scope_outpatient_workflows");
       await apply("0003_staff_auth");
+      await apply("0004_hospital_onboarding");
+      assert.equal(
+        (
+          await run(
+            "SELECT 1 FROM hospitals WHERE active AND version=1 AND registration_number IS NULL",
+          )
+        ).rowCount,
+        2,
+      );
       assert.deepEqual(
         (
           await run(
